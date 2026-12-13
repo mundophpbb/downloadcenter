@@ -20,9 +20,19 @@ class download_controller
 	protected $db;
 	protected $root_path;
 	protected $php_ext;
+	protected $template;
+	protected $request;
 
-	public function __construct(\phpbb\config\config $config, \phpbb\controller\helper $helper, \phpbb\user $user, \phpbb\auth\auth $auth, \phpbb\db\driver\driver_interface $db, $root_path, $php_ext)
+	/** Seconds a confirmed guest download link stays valid (long enough to resume a download). */
+	const GUEST_TOKEN_TTL = 1800;
+
+	/** Form key shared by the download buttons and the confirmation page. */
+	const GUEST_FORM_KEY = 'mundophpbb_downloadcenter_download';
+
+	public function __construct(\phpbb\config\config $config, \phpbb\controller\helper $helper, \phpbb\user $user, \phpbb\auth\auth $auth, \phpbb\db\driver\driver_interface $db, $root_path, $php_ext, \phpbb\template\template $template, \phpbb\request\request_interface $request)
 	{
+		$this->template = $template;
+		$this->request = $request;
 		$this->config = $config;
 		$this->helper = $helper;
 		$this->user = $user;
@@ -68,6 +78,12 @@ class download_controller
 		if (!$row)
 		{
 			trigger_error($this->user->lang('DOWNLOADCENTER_VERSION_NOT_FOUND'));
+		}
+
+		$confirmation = $this->guest_confirmation($row);
+		if ($confirmation !== null)
+		{
+			return $confirmation;
 		}
 
 		if ($this->is_rate_limited((int) $row['version_id']))
@@ -208,6 +224,128 @@ class download_controller
 		$this->apply_private_asset_headers($response);
 
 		return $response;
+	}
+
+	/**
+	 * Guest confirmation: a visitor only receives a file after a real click.
+	 *
+	 * The download buttons send a POST with a phpBB form token; a valid POST is
+	 * answered with a redirect to a short-lived signed link, and only that link
+	 * delivers the file. Crawlers follow links but do not submit forms, so a plain
+	 * GET by a guest gets a small confirmation page instead of the file, and
+	 * nothing is counted. Registered members are never asked.
+	 *
+	 * @param array $row Version row being downloaded
+	 * @return \Symfony\Component\HttpFoundation\Response|null Null when the download may proceed
+	 */
+	protected function guest_confirmation(array $row)
+	{
+		if (!$this->guest_confirmation_required())
+		{
+			return null;
+		}
+
+		$version_id = (int) $row['version_id'];
+		$token = (string) $this->request->variable('dct', '', false, \phpbb\request\request_interface::GET);
+
+		if ($token !== '' && $this->is_valid_guest_token($version_id, $token))
+		{
+			return null;
+		}
+
+		$posted = $this->request->is_set_post('dc_confirm');
+		if ($posted && check_form_key(self::GUEST_FORM_KEY))
+		{
+			$response = new RedirectResponse($this->helper->route('mundophpbb_downloadcenter_download', [
+				'version_id' => $version_id,
+				'dct'        => $this->guest_token($version_id),
+			], false), 303);
+			$this->apply_no_store_headers($response);
+
+			return $response;
+		}
+
+		$this->config->increment('mundophpbb_downloadcenter_guest_confirm_shown', 1, false);
+
+		add_form_key(self::GUEST_FORM_KEY);
+		$this->template->assign_vars([
+			'DOWNLOADCENTER_CONFIRM_ITEM'    => $row['item_name'],
+			'DOWNLOADCENTER_CONFIRM_VERSION' => $row['version_number'],
+			'S_DOWNLOADCENTER_NOINDEX'       => true,
+			'S_DOWNLOADCENTER_CONFIRM_EXPIRED' => ($posted || $token !== ''),
+			'U_DOWNLOADCENTER_CONFIRM_ACTION' => $this->helper->route('mundophpbb_downloadcenter_download', ['version_id' => $version_id]),
+			'U_DOWNLOADCENTER_CONFIRM_ITEM'  => $this->helper->route('mundophpbb_downloadcenter_item', ['item_id' => (int) $row['item_id']]),
+			'U_DOWNLOADCENTER_INDEX'         => $this->helper->route('mundophpbb_downloadcenter_index'),
+		]);
+
+		$response = $this->helper->render('downloadcenter_confirm.html', $this->user->lang('DOWNLOADCENTER_CONFIRM_TITLE'));
+		$this->apply_no_store_headers($response);
+		$response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+
+		return $response;
+	}
+
+	/**
+	 * Whether the current visitor must confirm before receiving a file.
+	 *
+	 * @return bool
+	 */
+	protected function guest_confirmation_required()
+	{
+		if (isset($this->config['mundophpbb_downloadcenter_guest_confirm']) && empty($this->config['mundophpbb_downloadcenter_guest_confirm']))
+		{
+			return false;
+		}
+
+		return empty($this->user->data['is_registered']);
+	}
+
+	/**
+	 * Signed, short-lived token for one version and one IP address.
+	 *
+	 * @param int $version_id
+	 * @param int $expires Unix time; 0 for a new token
+	 * @return string
+	 */
+	protected function guest_token($version_id, $expires = 0)
+	{
+		$expires = $expires > 0 ? (int) $expires : time() + self::GUEST_TOKEN_TTL;
+		$hash = hash_hmac('sha256', (int) $version_id . '|' . $expires . '|' . (string) $this->user->ip, $this->guest_secret());
+
+		return $expires . '-' . substr($hash, 0, 40);
+	}
+
+	protected function is_valid_guest_token($version_id, $token)
+	{
+		if (!preg_match('/^(\d{1,12})-[0-9a-f]{40}$/', (string) $token, $matches))
+		{
+			return false;
+		}
+
+		$expires = (int) $matches[1];
+		if ($expires < time() || $expires > time() + self::GUEST_TOKEN_TTL)
+		{
+			return false;
+		}
+
+		return hash_equals($this->guest_token($version_id, $expires), (string) $token);
+	}
+
+	/**
+	 * Board secret that signs the tokens; created on first use if the migration did not.
+	 *
+	 * @return string
+	 */
+	protected function guest_secret()
+	{
+		$secret = isset($this->config['mundophpbb_downloadcenter_guest_secret']) ? (string) $this->config['mundophpbb_downloadcenter_guest_secret'] : '';
+		if (strlen($secret) < 32)
+		{
+			$secret = bin2hex(random_bytes(20));
+			$this->config->set('mundophpbb_downloadcenter_guest_secret', $secret);
+		}
+
+		return $secret;
 	}
 
 	/**

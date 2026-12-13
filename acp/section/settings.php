@@ -77,6 +77,7 @@ trait settings
 			$config->set('mundophpbb_downloadcenter_feed_enabled', $request->variable('downloadcenter_feed_enabled', 1));
 			$config->set('mundophpbb_downloadcenter_rate_limit_count', max(0, $request->variable('downloadcenter_rate_limit_count', 0)));
 			$config->set('mundophpbb_downloadcenter_rate_limit_window', max(10, $request->variable('downloadcenter_rate_limit_window', 60)));
+			$config->set('mundophpbb_downloadcenter_guest_confirm', $request->variable('downloadcenter_guest_confirm', 1) ? 1 : 0);
 
 			global $db;
 			$this->add_log($db, $user, 'settings_saved', $user->lang('ACP_DOWNLOADCENTER_LOG_SETTINGS_SAVED'));
@@ -130,6 +131,7 @@ trait settings
 			'DOWNLOADCENTER_FEED_ENABLED' => !isset($config['mundophpbb_downloadcenter_feed_enabled']) || (bool) $config['mundophpbb_downloadcenter_feed_enabled'],
 			'DOWNLOADCENTER_RATE_LIMIT_COUNT' => isset($config['mundophpbb_downloadcenter_rate_limit_count']) ? (int) $config['mundophpbb_downloadcenter_rate_limit_count'] : 0,
 			'DOWNLOADCENTER_RATE_LIMIT_WINDOW' => isset($config['mundophpbb_downloadcenter_rate_limit_window']) ? (int) $config['mundophpbb_downloadcenter_rate_limit_window'] : 60,
+			'DOWNLOADCENTER_GUEST_CONFIRM' => !isset($config['mundophpbb_downloadcenter_guest_confirm']) || (bool) $config['mundophpbb_downloadcenter_guest_confirm'],
 		]);
 	}
 

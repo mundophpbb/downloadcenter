@@ -275,6 +275,8 @@ trait browse
 			'U_VIEW_FORUM' => $this->helper->route('mundophpbb_downloadcenter_index'),
 		]);
 
+		$this->assign_guest_confirm_vars();
+
 		return $this->helper->render('downloadcenter_index.html', $this->user->lang('DOWNLOADCENTER_TITLE'));
 	}
 
@@ -421,6 +423,8 @@ trait browse
 			'FORUM_NAME' => $item['item_name'],
 			'U_VIEW_FORUM' => $this->helper->route('mundophpbb_downloadcenter_item', ['item_id' => (int) $item_id]),
 		]);
+
+		$this->assign_guest_confirm_vars();
 
 		return $this->helper->render('downloadcenter_item.html', $item['item_name']);
 	}
@@ -770,6 +774,23 @@ trait browse
 		}
 
 		return $file_name !== '' && is_file($this->local_file_path($file_name));
+	}
+
+	/**
+	 * Guests confirm a download with a form token (see download_controller::guest_confirmation).
+	 * The page carries one hidden form; the script sends it when a download button is clicked.
+	 */
+	protected function assign_guest_confirm_vars()
+	{
+		$required = (!isset($this->config['mundophpbb_downloadcenter_guest_confirm']) || !empty($this->config['mundophpbb_downloadcenter_guest_confirm']))
+			&& empty($this->user->data['is_registered']);
+
+		if ($required)
+		{
+			add_form_key(\mundophpbb\downloadcenter\controller\download_controller::GUEST_FORM_KEY, '_DC_DOWNLOAD');
+		}
+
+		$this->template->assign_var('S_DOWNLOADCENTER_GUEST_CONFIRM', $required);
 	}
 
 	protected function download_url_for_version(array $version)

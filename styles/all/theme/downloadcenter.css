@@ -1041,3 +1041,23 @@ html[data-dc-scheme="dark"]:not([data-dc-palette="style"]) .downloadcenter-wrap 
 @media (prefers-reduced-motion: reduce) {
 	.downloadcenter-wrap * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+
+/* Guest download confirmation page */
+.downloadcenter-wrap .downloadcenter-confirm-card {
+	max-width: 520px;
+	margin: 24px auto;
+	padding: 28px 24px;
+	border: 1px solid var(--dc-line);
+	border-radius: var(--dc-radius);
+	background: var(--dc-surface);
+	color: var(--dc-ink);
+	text-align: center;
+}
+
+.downloadcenter-wrap .downloadcenter-confirm-card h2 { margin: 12px 0 8px; color: var(--dc-heading); overflow-wrap: anywhere; }
+.downloadcenter-wrap .downloadcenter-confirm-card p { margin: 0 0 16px; color: var(--dc-muted); }
+.downloadcenter-wrap .downloadcenter-confirm-card form { margin: 0 0 14px; }
+.downloadcenter-wrap .downloadcenter-confirm-version { color: var(--dc-muted); font-weight: 400; white-space: nowrap; }
+.downloadcenter-wrap .downloadcenter-confirm-card .downloadcenter-confirm-expired { color: var(--dc-error); font-weight: 700; }
+.downloadcenter-wrap .downloadcenter-confirm-card .downloadcenter-confirm-links { margin: 0; }

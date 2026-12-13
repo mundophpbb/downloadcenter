@@ -656,7 +656,7 @@ trait author
 			'ITEM_ICON' => $item['item_icon'],
 			'S_ITEM_APPROVED' => (int) $item['item_approved'] === 1,
 			'LATEST_VERSION_ID' => $latest_version_id,
-			'LATEST_VERSION_CHANGELOG' => $latest_version_changelog,
+			'LATEST_VERSION_CHANGELOG' => $this->escape_stored_text($latest_version_changelog),
 			'LATEST_VERSION_NUMBER' => $latest_version_number,
 			'LATEST_PHPBB_VERSION' => $latest_phpbb_version,
 			'LATEST_PHP_VERSION' => $latest_php_version,

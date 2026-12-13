@@ -101,6 +101,8 @@ trait dashboard
 			'DASHBOARD_HUMAN_PERCENT' => $this->source_percent($human_downloads, $total_downloads, $user),
 			'DASHBOARD_BOT_PERCENT' => $this->source_percent($bot_downloads, $total_downloads, $user),
 			'S_DASHBOARD_HAS_UNKNOWN_DOWNLOADS' => $unknown_downloads > 0,
+			'S_DASHBOARD_GUEST_CONFIRM' => !isset($config['mundophpbb_downloadcenter_guest_confirm']) || (bool) $config['mundophpbb_downloadcenter_guest_confirm'],
+			'DASHBOARD_GUEST_CONFIRM_SHOWN' => $user->lang('ACP_DOWNLOADCENTER_GUEST_CONFIRM_SHOWN', isset($config['mundophpbb_downloadcenter_guest_confirm_shown']) ? (int) $config['mundophpbb_downloadcenter_guest_confirm_shown'] : 0),
 			'U_DASHBOARD_HUMAN_LOGS' => $this->u_action_for_mode('logs') . '&amp;log_action=download&amp;log_source=human',
 			'U_DASHBOARD_BOT_LOGS' => $this->u_action_for_mode('logs') . '&amp;log_action=download&amp;log_source=bot',
 			'DASHBOARD_READY_ITEMS' => (int) $dashboard_status_counts['ready'],

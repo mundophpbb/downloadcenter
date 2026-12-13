@@ -157,7 +157,7 @@ trait pending
 				'FILE_SIZE' => !empty($latest_version) && !empty($latest_version['file_size']) ? $latest_version['file_size'] : '-',
 				'ITEM_SHORT_DESC' => $row['item_short_desc'],
 				'ITEM_DESC' => $this->excerpt_text($row['item_desc'], 700),
-				'LATEST_CHANGELOG' => !empty($latest_version) && !empty($latest_version['version_changelog']) ? $latest_version['version_changelog'] : '',
+				'LATEST_CHANGELOG' => !empty($latest_version) && !empty($latest_version['version_changelog']) ? $this->escape_stored_text($latest_version['version_changelog']) : '',
 				'SCREENSHOT_COUNT' => $screenshot_count,
 				'ITEM_ENABLED' => (bool) $row['item_enabled'],
 				'ITEM_CREATED' => $row['item_created'] ? $user->format_date((int) $row['item_created']) : '-',

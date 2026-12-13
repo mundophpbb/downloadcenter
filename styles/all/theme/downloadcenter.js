@@ -456,3 +456,62 @@
 		}
 	});
 }());
+
+
+/*
+ * Guest download confirmation: when the page carries the confirmation form,
+ * a plain click on a download button sends that form (a POST with the token)
+ * instead of following the link. Without JavaScript, or when the link is opened
+ * in another tab, the link leads to the confirmation page.
+ */
+(function () {
+	'use strict';
+
+	// phpBB rejects a form token sent in the same second it was created,
+	// so a very quick click waits a moment before the form goes out.
+	var readyAt = Date.now() + 1500;
+	var pending = false;
+
+	document.addEventListener('click', function (event) {
+		if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+			return;
+		}
+
+		var link = event.target && event.target.closest ? event.target.closest('a[data-downloadcenter-download]') : null;
+		var form = document.querySelector('form[data-downloadcenter-confirm-form]');
+		if (!link || !form || !link.getAttribute('href')) {
+			return;
+		}
+
+		event.preventDefault();
+		if (pending) {
+			return;
+		}
+
+		pending = true;
+		form.setAttribute('action', link.href);
+		window.setTimeout(function () {
+			pending = false;
+			form.submit();
+		}, Math.max(0, readyAt - Date.now()));
+	});
+
+	// Same wait for the button of the confirmation page.
+	document.addEventListener('submit', function (event) {
+		var form = event.target;
+		if (!form || !form.matches || !form.matches('.downloadcenter-confirm-card form') || Date.now() >= readyAt) {
+			return;
+		}
+
+		event.preventDefault();
+		if (pending) {
+			return;
+		}
+
+		pending = true;
+		window.setTimeout(function () {
+			pending = false;
+			form.submit();
+		}, readyAt - Date.now());
+	});
+}());

@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.3.17
+
+* New: guest download confirmation. A guest only receives a file after a real click on a download button: the click sends a form token and the file is delivered through a signed link that is valid for 30 minutes and tied to the version and the visitor's IP address. Crawlers and scripts that just follow the download link get a small confirmation page instead; no file is sent and nothing is counted.
+* For a person it is still one click. A second click (on the confirmation page) is only needed when the download address is opened directly, in another tab, from an old link, or without JavaScript. Registered members are never asked.
+* Before this version a bot that presented itself as a normal browser followed the link, received the file and was counted as a person.
+* The download route now accepts POST. Download buttons carry rel="nofollow" and the confirmation page is marked noindex.
+* Settings: new "Guest download confirmation" option, on by default. Dashboard: shows how many requests were shown the confirmation page instead of a file.
+* Files attached to support topics are still delivered by phpBB itself and follow the forum's download permission.
+* New migration v_1_3_17 adds the option, the signing secret and the counter, and records the version.
+
+## 1.3.16
+
+* Fixed: a changelog read from the CHANGELOG file inside a ZIP was stored without HTML escaping. When it contained "<!--", "</td>", "</textarea>" or other HTML (common in notes about templates), the item page in the ACP was cut right after the "Changelog" column of the version history: the rest of the table, the screenshots and the Save button disappeared, so the item could not be edited or get a new file.
+* Changelogs from ZIP files are now stored escaped, exactly like those typed in the form. Changelogs already stored are shown safely in the ACP (version history, version forms, Pending queue) and in the public edit form, so affected items open again without any database change; they are stored escaped the next time they are saved.
+* New migration v_1_3_16 records the version.
+
+## 1.3.15
+
+* Every file now uses UNIX (LF) line endings, as required by the phpBB Extension Pre Validator (EPV).
+* New migration v_1_3_15 records the version.
+
 ## 1.3.14
 
 * The changelog of a version can come from the file itself. When the changelog field is left empty and the version gets a ZIP file, the Download Center looks inside the ZIP for CHANGELOG.md (also CHANGELOG, CHANGELOG.txt, CHANGES.md, HISTORY.md or RELEASES.md), takes only the section of that version and stores it as BBCode. A changelog typed in the form always wins.

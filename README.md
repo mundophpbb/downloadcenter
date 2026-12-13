@@ -46,6 +46,10 @@ A guest download is marked as bot when phpBB recognises a bot (ACP > General > S
 
 When upgrading, existing downloads are sorted as far as the stored data allows: downloads by phpBB bot accounts become bots and downloads by registered members become people. Older guest downloads stay *Not classified*, because their browser was never recorded.
 
+### Guest download confirmation
+
+Since 1.3.17 a guest only receives a file after a real click on a download button. The click sends a form token and the file is delivered through a signed link valid for 30 minutes. A program that just follows the download link gets a small confirmation page: no file is sent and nothing is counted. This stops bots that present themselves as normal browsers, which the browser name alone cannot tell apart. For a person it is still one click; the confirmation page only appears when the download address is opened directly or without JavaScript. Registered members are never asked. The option is in *Settings > Guest download confirmation* and is on by default.
+
 ## Changelog from the ZIP file
 
 Leave the changelog field empty when adding a version with a ZIP file, and the notes of that version are read from the CHANGELOG.md (or CHANGELOG, CHANGES.md, HISTORY.md) inside the ZIP and converted to BBCode. Typical headings such as `## 1.3.14`, `## [1.3.14] - 2026-11-26` and `Version 1.3.14` are recognised. When the file has no section for that version, the changelog stays empty. A changelog typed in the form is always kept.

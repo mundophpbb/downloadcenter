@@ -33,6 +33,21 @@ trait text_tools
 		return ($clean === null) ? $value : $clean;
 	}
 
+	/**
+	 * Text stored by the extension, HTML-escaped exactly once for output.
+	 *
+	 * Text posted in forms is already escaped by request->variable(), but text read from
+	 * a file (such as a changelog inside a ZIP) used to be stored raw. Decoding first and
+	 * escaping again gives the same safe result for both, so a "<!--", "</td>" or
+	 * "</textarea>" in a changelog can no longer cut the page in half.
+	 */
+	protected function escape_stored_text($text)
+	{
+		$text = htmlspecialchars_decode((string) $text, ENT_QUOTES);
+
+		return utf8_htmlspecialchars($text);
+	}
+
 	protected function slugify($text)
 	{
 		$text = strtolower(trim($text));

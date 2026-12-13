@@ -70,6 +70,7 @@ trait diagnostics
 			'mundophpbb_downloadcenter_feed_enabled',
 			'mundophpbb_downloadcenter_rate_limit_count',
 			'mundophpbb_downloadcenter_rate_limit_window',
+			'mundophpbb_downloadcenter_guest_confirm',
 		];
 		$missing_config_keys = [];
 		foreach ($required_config_keys as $config_key)

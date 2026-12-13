@@ -200,7 +200,7 @@
                         <div class="downloadcenter-public-card-actions">
                             <a class="button" href="{items.U_ITEM}" aria-label="{L_DOWNLOADCENTER_VIEW_DETAILS}: {items.ITEM_NAME}">{L_DOWNLOADCENTER_VIEW_DETAILS}</a>
                             <!-- IF items.U_DOWNLOAD and items.S_CAN_DOWNLOAD and items.S_FILE_AVAILABLE -->
-                                <a class="button button1 downloadcenter-card-download" href="{items.U_DOWNLOAD}" aria-label="{L_DOWNLOADCENTER_DOWNLOAD_CURRENT}: {items.ITEM_NAME}">{L_DOWNLOADCENTER_DOWNLOAD_CURRENT}</a>
+                                <a class="button button1 downloadcenter-card-download" href="{items.U_DOWNLOAD}" rel="nofollow" data-downloadcenter-download aria-label="{L_DOWNLOADCENTER_DOWNLOAD_CURRENT}: {items.ITEM_NAME}">{L_DOWNLOADCENTER_DOWNLOAD_CURRENT}</a>
                             <!-- ELSEIF items.S_FILE_MISSING -->
                                 <span class="button downloadcenter-disabled-button" role="button" aria-disabled="true" tabindex="-1">{L_DOWNLOADCENTER_FILE_UNAVAILABLE}</span>
                             <!-- ELSEIF items.U_DOWNLOAD -->
@@ -220,6 +220,12 @@
             <!-- IF S_HAS_ACTIVE_FILTERS --><p>{L_DOWNLOADCENTER_NO_FILTERED_ITEMS_EXPLAIN}</p><p><a class="button" href="{U_DOWNLOADCENTER_INDEX}">{L_DOWNLOADCENTER_CLEAR_FILTERS}</a></p><!-- ENDIF -->
         </div>
     <!-- ENDIF -->
+<!-- IF S_DOWNLOADCENTER_GUEST_CONFIRM -->
+    <form method="post" action="{U_DOWNLOADCENTER_INDEX}" data-downloadcenter-confirm-form hidden>
+        <input type="hidden" name="dc_confirm" value="1">
+        {S_FORM_TOKEN_DC_DOWNLOAD}
+    </form>
+<!-- ENDIF -->
 </div>
 
 <!-- INCLUDE overall_footer.html -->

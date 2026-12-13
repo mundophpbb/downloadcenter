@@ -15,7 +15,7 @@ mundophpbb_downloadcenter_download:
     defaults: { _controller: mundophpbb.downloadcenter.controller.download:download }
     requirements:
         version_id: \d+
-    methods: [GET]
+    methods: [GET, POST]
 
 mundophpbb_downloadcenter_mine:
     path: /downloadcenter/mine

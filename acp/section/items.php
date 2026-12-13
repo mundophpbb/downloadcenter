@@ -526,7 +526,7 @@ trait items
 					'FILE_SIZE' => $version_row['file_size'] ?: '-',
 					'DOWNLOADS' => (int) $version_row['version_downloads'],
 					'CREATED' => $user->format_date((int) $version_row['version_created']),
-					'CHANGELOG' => $version_row['version_changelog'],
+					'CHANGELOG' => $this->escape_stored_text($version_row['version_changelog']),
 					'S_LOCAL_FILE' => $version_row['download_type'] === 'local',
 					'S_EXTERNAL_LINK' => $version_row['download_type'] === 'external',
 					'S_EXTERNAL_LINK_VALID' => $version_target_status['code'] === 'external_ok',
@@ -663,14 +663,14 @@ trait items
 			'EDIT_VERSION_PHP_VERSION' => $edit_version['php_version'],
 			'EDIT_VERSION_DOWNLOAD_TYPE' => $edit_version['download_type'],
 			'EDIT_VERSION_DOWNLOAD_URL' => $edit_version['download_url'],
-			'EDIT_VERSION_CHANGELOG' => $edit_version['version_changelog'],
+			'EDIT_VERSION_CHANGELOG' => $this->escape_stored_text($edit_version['version_changelog']),
 			'S_EDIT_VERSION_EXTERNAL' => $edit_version['download_type'] === 'external',
 			'S_EDIT_VERSION_LOCAL' => $edit_version['download_type'] === 'local',
 			'U_CANCEL_VERSION_EDIT' => $this->u_action . '&amp;action=edit&amp;item_id=' . (int) $edit_item['item_id'] . '#downloadcenter-version-data',
 			'EDIT_LATEST_VERSION' => $edit_latest_version ? $edit_latest_version['version_number'] : '',
 			'EDIT_LATEST_PHPBB_VERSION' => $edit_latest_version ? $edit_latest_version['phpbb_version'] : '',
 			'EDIT_LATEST_PHP_VERSION' => $edit_latest_version ? $edit_latest_version['php_version'] : '',
-			'EDIT_LATEST_CHANGELOG' => $edit_latest_version ? $edit_latest_version['version_changelog'] : '',
+			'EDIT_LATEST_CHANGELOG' => $edit_latest_version ? $this->escape_stored_text($edit_latest_version['version_changelog']) : '',
 			'EDIT_LATEST_VERSION_ID' => $edit_latest_version ? (int) $edit_latest_version['version_id'] : 0,
 			'ITEMS_PAGINATION' => $this->make_pagination($this->u_action, $total_items, $per_page, $start),
 			'ITEMS_PAGE_NUMBER' => $this->make_page_number($total_items, $per_page, $start),
@@ -855,10 +855,24 @@ trait items
 
 		if ($editing_existing_version)
 		{
+			// Editing the newest version with a new number or file is an update of the item:
+			// it must become the current version, otherwise an older version pinned with
+			// "Set as current" keeps being shown and served forever.
+			$number_changed = (string) $previous_version_row['version_number'] !== (string) $version_number;
+			$target_changed = $file_changed || (string) $previous_version_row['download_url'] !== (string) $download_url;
+			$make_current = ($number_changed || $target_changed)
+				&& !$this->is_current_version_for_item($db, $items_table, $item_id, $saved_version_id)
+				&& $this->get_newest_version_id_for_item($db, $versions_table, $item_id) === $saved_version_id;
+
 			$sql = 'UPDATE ' . $items_table . '
-				SET item_updated = ' . (int) $time . '
+				SET ' . ($make_current ? 'item_current_version_id = ' . (int) $saved_version_id . ', ' : '') . 'item_updated = ' . (int) $time . '
 				WHERE item_id = ' . (int) $item_id;
 			$db->sql_query($sql);
+
+			if ($make_current)
+			{
+				$this->add_log($db, $user, 'version_set_current', $user->lang('ACP_DOWNLOADCENTER_LOG_VERSION_SET_CURRENT', $version_number, $saved_version_id), $item_id, $saved_version_id);
+			}
 		}
 
 		if ($changelog_source !== '')
@@ -1348,6 +1362,20 @@ trait items
 		$db->sql_freeresult($result);
 
 		return $current_version_id === (int) $version_id;
+	}
+
+	protected function get_newest_version_id_for_item($db, $versions_table, $item_id)
+	{
+		$sql = 'SELECT version_id
+			FROM ' . $versions_table . '
+			WHERE item_id = ' . (int) $item_id . '
+				AND version_enabled = 1
+			ORDER BY version_created DESC, version_id DESC';
+		$result = $db->sql_query_limit($sql, 1);
+		$newest_version_id = (int) $db->sql_fetchfield('version_id');
+		$db->sql_freeresult($result);
+
+		return $newest_version_id;
 	}
 
 	protected function assign_fallback_current_version($db, $items_table, $versions_table, $item_id)

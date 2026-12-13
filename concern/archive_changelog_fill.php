@@ -64,6 +64,10 @@ trait archive_changelog_fill
 
 		$changelog = method_exists($this, 'clean_utf8_for_storage') ? $this->clean_utf8_for_storage($found['bbcode']) : $found['bbcode'];
 
+		// Store it HTML-escaped, exactly like text posted in the form (request->variable()).
+		// Raw "<", ">" or "<!--" from the file used to break the ACP page that lists versions.
+		$changelog = utf8_htmlspecialchars($changelog);
+
 		return ['changelog' => $changelog, 'source' => $found['file']];
 	}
 }

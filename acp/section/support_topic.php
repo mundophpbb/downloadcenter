@@ -366,7 +366,7 @@ trait support_topic
 			}
 			if (!empty($latest_version['version_changelog']))
 			{
-				$message .= "\n[b]" . $user->lang('ACP_DOWNLOADCENTER_CHANGELOG') . "[/b]\n" . $latest_version['version_changelog'] . "\n";
+				$message .= "\n[b]" . $user->lang('ACP_DOWNLOADCENTER_CHANGELOG') . "[/b]\n" . $this->escape_stored_text($latest_version['version_changelog']) . "\n";
 			}
 
 			if ((string) $latest_version['download_type'] === 'local' && preg_match('/^attach:(\d+)$/', (string) $latest_version['download_file'], $matches))

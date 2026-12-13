@@ -51,7 +51,7 @@
             </div>
 
             <!-- IF U_CURRENT_DOWNLOAD and S_CAN_DOWNLOAD and S_CURRENT_FILE_AVAILABLE -->
-                <a class="button button1 downloadcenter-primary-button" href="{U_CURRENT_DOWNLOAD}">{L_DOWNLOADCENTER_DOWNLOAD_CURRENT}</a>
+                <a class="button button1 downloadcenter-primary-button" href="{U_CURRENT_DOWNLOAD}" rel="nofollow" data-downloadcenter-download>{L_DOWNLOADCENTER_DOWNLOAD_CURRENT}</a>
             <!-- ELSEIF S_CURRENT_FILE_MISSING -->
                 <span class="button downloadcenter-disabled-button downloadcenter-primary-button" role="button" aria-disabled="true" tabindex="-1">{L_DOWNLOADCENTER_FILE_UNAVAILABLE}</span>
             <!-- ELSEIF U_CURRENT_DOWNLOAD -->
@@ -158,7 +158,7 @@
                                     </div>
                                 </div>
                                 <!-- IF older_versions.S_CAN_DOWNLOAD and older_versions.S_FILE_AVAILABLE -->
-                                    <a class="button button1" href="{older_versions.U_DOWNLOAD}" aria-label="{L_DOWNLOADCENTER_DOWNLOAD}: v{older_versions.VERSION_NUMBER}">{L_DOWNLOADCENTER_DOWNLOAD}</a>
+                                    <a class="button button1" href="{older_versions.U_DOWNLOAD}" rel="nofollow" data-downloadcenter-download aria-label="{L_DOWNLOADCENTER_DOWNLOAD}: v{older_versions.VERSION_NUMBER}">{L_DOWNLOADCENTER_DOWNLOAD}</a>
                                 <!-- ELSEIF older_versions.S_FILE_MISSING -->
                                     <span class="button downloadcenter-disabled-button" role="button" aria-disabled="true" tabindex="-1">{L_DOWNLOADCENTER_FILE_UNAVAILABLE}</span>
                                 <!-- ELSE -->
@@ -207,6 +207,12 @@
             <!-- ENDIF -->
         </div>
     </div>
+<!-- IF S_DOWNLOADCENTER_GUEST_CONFIRM -->
+    <form method="post" action="{U_DOWNLOADCENTER_INDEX}" data-downloadcenter-confirm-form hidden>
+        <input type="hidden" name="dc_confirm" value="1">
+        {S_FORM_TOKEN_DC_DOWNLOAD}
+    </form>
+<!-- ENDIF -->
 </div>
 
 <!-- INCLUDE overall_footer.html -->

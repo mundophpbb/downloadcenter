@@ -709,4 +709,11 @@ $lang = array_merge($lang, [
 	'ACP_DOWNLOADCENTER_BOT_PATTERNS' => 'Extra bot identifiers',
 	'ACP_DOWNLOADCENTER_BOT_PATTERNS_EXPLAIN' => 'Guest downloads are marked as bot when phpBB recognises a bot (ACP › General › Spiders/Robots), when the browser name contains a known crawler, AI bot, link preview or script, or when it is not a browser at all. Registered members always count as people. Add here other parts of browser names to treat as bots, one per line, not case sensitive. Lines starting with # are ignored. Only new downloads are affected.',
 	'ACP_DOWNLOADCENTER_BOT_PATTERNS_PLACEHOLDER' => "examplebot\nmy-mirror-checker",
+	'ACP_DOWNLOADCENTER_GUEST_CONFIRM' => 'Guest download confirmation',
+	'ACP_DOWNLOADCENTER_GUEST_CONFIRM_EXPLAIN' => 'Guests only receive a file after a real click on a download button. The click sends a form token and the file is delivered through a signed link valid for 30 minutes. Crawlers and scripts that just follow the download link get a small confirmation page instead: no file is sent and nothing is counted. For a person it is still one click; a second click is only needed when the download address is opened directly or without JavaScript. Registered members are never asked.',
+	'ACP_DOWNLOADCENTER_GUEST_CONFIRM_OFF' => 'Guest download confirmation is off: any program that follows a download link receives the file. It can be turned on in Settings.',
+	'ACP_DOWNLOADCENTER_GUEST_CONFIRM_SHOWN' => [
+		1 => 'Guest download confirmation is on: %d request did not receive a file and was shown the confirmation page instead. Most of these come from bots; a person who opens a download address directly also sees that page once.',
+		2 => 'Guest download confirmation is on: %d requests did not receive a file and were shown the confirmation page instead. Most of these come from bots; a person who opens a download address directly also sees that page once.',
+	],
 ]);

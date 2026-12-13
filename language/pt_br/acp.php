@@ -709,4 +709,11 @@ $lang = array_merge($lang, [
 	'ACP_DOWNLOADCENTER_BOT_PATTERNS' => 'Identificadores extras de bots',
 	'ACP_DOWNLOADCENTER_BOT_PATTERNS_EXPLAIN' => 'Downloads de visitantes são marcados como bot quando o phpBB reconhece um bot (ACP › Geral › Spiders/Robôs), quando o nome do navegador contém um buscador, robô de IA, pré-visualização de link ou script conhecido, ou quando nem é um navegador. Membros registrados sempre contam como pessoas. Acrescente aqui outros trechos de nomes de navegador para tratar como bot, um por linha, sem diferenciar maiúsculas. Linhas começando com # são ignoradas. Vale só para downloads novos.',
 	'ACP_DOWNLOADCENTER_BOT_PATTERNS_PLACEHOLDER' => "examplebot\nmeu-verificador-de-espelhos",
+	'ACP_DOWNLOADCENTER_GUEST_CONFIRM' => 'Confirmação de download para visitantes',
+	'ACP_DOWNLOADCENTER_GUEST_CONFIRM_EXPLAIN' => 'Visitantes só recebem o arquivo depois de um clique de verdade no botão de download. O clique envia um token de formulário e o arquivo é entregue por um link assinado, válido por 30 minutos. Robôs e scripts que apenas seguem o link de download recebem uma pequena página de confirmação: nenhum arquivo é enviado e nada é contado. Para uma pessoa continua sendo um clique; um segundo clique só é necessário quando o endereço de download é aberto diretamente ou sem JavaScript. Membros registrados nunca passam pela confirmação.',
+	'ACP_DOWNLOADCENTER_GUEST_CONFIRM_OFF' => 'A confirmação de download para visitantes está desligada: qualquer programa que siga um link de download recebe o arquivo. Ela pode ser ligada em Configurações.',
+	'ACP_DOWNLOADCENTER_GUEST_CONFIRM_SHOWN' => [
+		1 => 'A confirmação de download para visitantes está ligada: %d pedido não recebeu arquivo e viu a página de confirmação. A maioria vem de bots; uma pessoa que abre o endereço de download diretamente também vê essa página uma vez.',
+		2 => 'A confirmação de download para visitantes está ligada: %d pedidos não receberam arquivo e viram a página de confirmação. A maioria vem de bots; uma pessoa que abre o endereço de download diretamente também vê essa página uma vez.',
+	],
 ]);

@@ -1,0 +1,20 @@
+<!-- INCLUDE overall_header.html -->
+
+<div class="downloadcenter-wrap downloadcenter-confirm-view">
+    <p class="downloadcenter-breadcrumb"><a href="{U_DOWNLOADCENTER_INDEX}">&laquo; {L_DOWNLOADCENTER_BACK_TO_INDEX}</a></p>
+
+    <section class="downloadcenter-confirm-card">
+        <span class="downloadcenter-head-icon" aria-hidden="true"><i class="icon fa-download fa-fw"></i></span>
+        <h2>{DOWNLOADCENTER_CONFIRM_ITEM} <span class="downloadcenter-confirm-version">v{DOWNLOADCENTER_CONFIRM_VERSION}</span></h2>
+        <!-- IF S_DOWNLOADCENTER_CONFIRM_EXPIRED --><p class="downloadcenter-confirm-expired">{L_DOWNLOADCENTER_CONFIRM_EXPIRED}</p><!-- ENDIF -->
+        <p>{L_DOWNLOADCENTER_CONFIRM_EXPLAIN}</p>
+        <form method="post" action="{U_DOWNLOADCENTER_CONFIRM_ACTION}">
+            <input type="hidden" name="dc_confirm" value="1">
+            {S_FORM_TOKEN}
+            <button type="submit" class="button button1 downloadcenter-primary-button">{L_DOWNLOADCENTER_CONFIRM_BUTTON}</button>
+        </form>
+        <p class="downloadcenter-confirm-links"><a href="{U_DOWNLOADCENTER_CONFIRM_ITEM}">{L_DOWNLOADCENTER_VIEW_DETAILS}</a></p>
+    </section>
+</div>
+
+<!-- INCLUDE overall_footer.html -->

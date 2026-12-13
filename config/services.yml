@@ -22,7 +22,8 @@ services:
             - '@dbal.conn'
             - '%core.root_path%'
             - '%core.php_ext%'
-
+            - '@template'
+            - '@request'
 
     mundophpbb.downloadcenter.listener:
         class: mundophpbb\downloadcenter\event\listener

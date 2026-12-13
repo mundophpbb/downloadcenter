@@ -281,4 +281,8 @@ $lang = array_merge($lang, [
 	'DOWNLOADCENTER_CURRENT_VERSION_EDIT_EXPLAIN' => 'Change the current version data without creating a new version. Check the option below only when you want to save changes to this version.',
 	'DOWNLOADCENTER_UPDATE_CURRENT_VERSION' => 'Update current version',
 	'DOWNLOADCENTER_CURRENT_FILE' => 'Current file',
+	'DOWNLOADCENTER_CONFIRM_TITLE' => 'Confirm download',
+	'DOWNLOADCENTER_CONFIRM_EXPLAIN' => 'Click the button to start the download. This step keeps bots from downloading the files automatically.',
+	'DOWNLOADCENTER_CONFIRM_BUTTON' => 'Download file',
+	'DOWNLOADCENTER_CONFIRM_EXPIRED' => 'This download link has expired. Please confirm again.',
 ]);

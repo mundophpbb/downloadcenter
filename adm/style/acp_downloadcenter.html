@@ -76,6 +76,7 @@
         <!-- ENDIF -->
     </div>
     <!-- IF S_DASHBOARD_HAS_UNKNOWN_DOWNLOADS --><p class="downloadcenter-source-note">{L_ACP_DOWNLOADCENTER_SOURCE_UNKNOWN_EXPLAIN}</p><!-- ENDIF -->
+    <p class="downloadcenter-source-note"><!-- IF S_DASHBOARD_GUEST_CONFIRM -->{DASHBOARD_GUEST_CONFIRM_SHOWN}<!-- ELSE -->{L_ACP_DOWNLOADCENTER_GUEST_CONFIRM_OFF}<!-- ENDIF --></p>
 </div>
 
 <div class="downloadcenter-dashboard-alert-grid">
@@ -528,6 +529,14 @@
         <dl>
             <dt><label for="downloadcenter_rate_limit_window">{L_ACP_DOWNLOADCENTER_RATE_LIMIT_WINDOW}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_RATE_LIMIT_WINDOW_EXPLAIN}</span></dt>
             <dd><input type="number" name="downloadcenter_rate_limit_window" id="downloadcenter_rate_limit_window" value="{DOWNLOADCENTER_RATE_LIMIT_WINDOW}" min="10"></dd>
+        </dl>
+
+        <dl>
+            <dt><label>{L_ACP_DOWNLOADCENTER_GUEST_CONFIRM}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_GUEST_CONFIRM_EXPLAIN}</span></dt>
+            <dd>
+                <label><input type="radio" class="radio" name="downloadcenter_guest_confirm" value="1"<!-- IF DOWNLOADCENTER_GUEST_CONFIRM --> checked="checked"<!-- ENDIF -->> {L_YES}</label>
+                <label><input type="radio" class="radio" name="downloadcenter_guest_confirm" value="0"<!-- IF not DOWNLOADCENTER_GUEST_CONFIRM --> checked="checked"<!-- ENDIF -->> {L_NO}</label>
+            </dd>
         </dl>
 
         <dl>
