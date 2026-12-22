@@ -1,5 +1,48 @@
 # Changelog
 
+## 1.3.22
+
+* Fixed: the phpBB attachment link of a Download Center file (download/file.php, used in the support topics) delivered the file to guests without the confirmation. Bots used it to go through the whole catalog. Guests now get the same confirmation page there; other attachments on the board are not affected, and the new option "Confirm on attachment links too" turns it off.
+* New: check when guests download too much. The downloads of all guests are added up, whatever their IP address. At 10 in 10 minutes (both can be changed) the confirmation page also asks for the CAPTCHA configured on the board. Nobody is blocked and members are never asked.
+* New: "Suspect" next to person and bot, in the dashboard, the logs, the log filter and the CSV. A guest download is suspect when the browser is about two years out of date, when it reports a version number Chrome no longer sends, or when guests download many different files in a short time. The log entry gives the reason found in the browser name. Suspects stay in the public figures because it is not a certainty.
+* The signed link is now tied to the visitor's session instead of the IP address and lasts 10 minutes instead of 30.
+* Fixed: "Downloads per rate window" treated all guests as one user, so a few guests could block all others. Guests are now counted by IP address.
+* New migration v_1_3_22 adds the three settings and records the version.
+
+## 1.3.21
+
+* New: origin of downloads. The site a visitor was on when they arrived at the board is remembered until the browser is closed and stored with each download. Only the domain and page path are kept, without the address parameters, so search terms are never stored. Visitors who type the address, use a bookmark or come from a site that does not report the origin show as "Direct access or origin not informed".
+* The dashboard shows the sites that brought the most downloads by people in the last 30 days. The logs show the origin of each download, can be filtered by domain and summarise the origins of the matching downloads.
+* New: CSV export in the logs. It downloads the entries that match the current filters, up to 20,000, newest first, with date, user, IP, action, item, version, person/bot, origin, browser and message. The column separator follows the ACP language (";" in Portuguese, "," in English) and values a spreadsheet would run as formulas are neutralised.
+* The ACP now follows the Mundo phpBB visual standard used by Advanced Login: header with version and state, sidebar menu in groups (General, Catalog, Maintenance, Support), cards, Yes/No switches and a fixed save bar. The nine sections are the same module modes as before.
+* New Help tab with a quick guide; the Help button of each section opens the matching part.
+* The version in the ACP header is read from composer.json, so it is right even before the migration runs. Until then a notice asks to disable and enable the extension.
+* New migration v_1_3_21 adds the download_origin and log_origin columns and records the version.
+
+## 1.3.20
+
+* The support topic now links to the announcement topic of the item. The link at the end of the first post used to point back to the item page in the Download Center.
+* The announcement topic is found automatically: the Download Center reads composer.json inside the ZIP of the current version, downloads the version check file it names (extra > version-check) and uses its "announcement" link. The link is refreshed every time the support topic is created or updated, and the ACP log records each change.
+* Items whose ZIP has no composer.json, no version check or no announcement link keep the link to the item page, as before. So does a topic that is itself the announcement topic.
+* When the version check file cannot be downloaded, the link found earlier is kept. Only public hosts are contacted, without following redirects, and the file must be under 256 KB.
+* New migration v_1_3_20 adds the item_announcement_url column and records the version.
+
+## 1.3.19
+
+* New: when downloads require an account, guests no longer see a locked "Download locked" button. The download button stays active and opens a prompt inviting the visitor to log in or register. After logging in the member returns to the item page, ready to download.
+* The prompt appears on the item list, on the item page and on older versions. The "Register" button is only shown when the board accepts registrations, and the prompt mentions the minimum post count when one is set.
+* Without JavaScript the same button leads straight to the phpBB login page. A guest who opens a download address directly now gets the login page instead of an error message.
+* The button stays locked, as before, when logging in would not help: downloads restricted to administrators, or a logged-in member without permission or without the minimum posts.
+* The notice shown to guests now reads "Log in or register to download" instead of "You are not authorised".
+* New migration v_1_3_19 records the version.
+
+## 1.3.18
+
+* Public pages show downloads without the ones known to come from bots: the item list, the item page and its versions, the category and overall totals, the "most downloaded" order and the author's own pages. The figure is the total minus bot downloads, so guest downloads from before 1.3.13 (not classified) are still included.
+* The ACP is unchanged: it keeps showing every download and the people/bots split.
+* New columns `item_bot_downloads` and `version_bot_downloads` hold the bot downloads of each item and version. They are filled from the download history on upgrade, updated on every download and recalculated by the integrity fix "rebuild download counters".
+* New migration v_1_3_18 adds and fills the columns and records the version.
+
 ## 1.3.17
 
 * New: guest download confirmation. A guest only receives a file after a real click on a download button: the click sends a form token and the file is delivered through a signed link that is valid for 30 minutes and tied to the version and the visitor's IP address. Crawlers and scripts that just follow the download link get a small confirmation page instead; no file is sent and nothing is counted.

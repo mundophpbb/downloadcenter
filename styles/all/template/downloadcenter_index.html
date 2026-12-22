@@ -203,6 +203,8 @@
                                 <a class="button button1 downloadcenter-card-download" href="{items.U_DOWNLOAD}" rel="nofollow" data-downloadcenter-download aria-label="{L_DOWNLOADCENTER_DOWNLOAD_CURRENT}: {items.ITEM_NAME}">{L_DOWNLOADCENTER_DOWNLOAD_CURRENT}</a>
                             <!-- ELSEIF items.S_FILE_MISSING -->
                                 <span class="button downloadcenter-disabled-button" role="button" aria-disabled="true" tabindex="-1">{L_DOWNLOADCENTER_FILE_UNAVAILABLE}</span>
+                            <!-- ELSEIF items.U_DOWNLOAD and items.U_LOGIN_DOWNLOAD -->
+                                <a class="button button1 downloadcenter-card-download" href="{items.U_LOGIN_DOWNLOAD}" rel="nofollow" data-downloadcenter-login-prompt aria-haspopup="dialog" aria-label="{L_DOWNLOADCENTER_DOWNLOAD_CURRENT}: {items.ITEM_NAME}">{L_DOWNLOADCENTER_DOWNLOAD_CURRENT}</a>
                             <!-- ELSEIF items.U_DOWNLOAD -->
                                 <span class="button downloadcenter-disabled-button" role="button" aria-disabled="true" tabindex="-1">{L_DOWNLOADCENTER_DOWNLOAD_LOCKED}</span>
                             <!-- ELSEIF not items.S_HAS_VERSION -->
@@ -226,6 +228,7 @@
         {S_FORM_TOKEN_DC_DOWNLOAD}
     </form>
 <!-- ENDIF -->
+<!-- INCLUDE downloadcenter_login_prompt.html -->
 </div>
 
 <!-- INCLUDE overall_footer.html -->

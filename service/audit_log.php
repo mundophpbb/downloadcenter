@@ -12,9 +12,10 @@ namespace mundophpbb\downloadcenter\service;
 class audit_log
 {
 	/**
-	 * @param int|null $source bot_detector::SOURCE_* constant; detected when null
+	 * @param int|null    $source bot_detector::SOURCE_* constant; detected when null
+	 * @param string|null $origin Site the visitor came from; null leaves the column out (tables older than 1.3.21)
 	 */
-	public static function add($db, $table, $user, $action, $message, $item_id = 0, $version_id = 0, $source = null)
+	public static function add($db, $table, $user, $action, $message, $item_id = 0, $version_id = 0, $source = null, $origin = null)
 	{
 		$ip = (string) $user->ip;
 		$sql_ary = [
@@ -29,6 +30,11 @@ class audit_log
 			'log_source' => $source === null ? bot_detector::classify($user) : (int) $source,
 			'user_agent' => bot_detector::user_agent($user),
 		];
+
+		if ($origin !== null)
+		{
+			$sql_ary['log_origin'] = (string) $origin;
+		}
 
 		$db->sql_query('INSERT INTO ' . $table . ' ' . $db->sql_build_array('INSERT', $sql_ary));
 	}

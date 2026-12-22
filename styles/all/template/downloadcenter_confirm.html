@@ -7,13 +7,21 @@
         <span class="downloadcenter-head-icon" aria-hidden="true"><i class="icon fa-download fa-fw"></i></span>
         <h2>{DOWNLOADCENTER_CONFIRM_ITEM} <span class="downloadcenter-confirm-version">v{DOWNLOADCENTER_CONFIRM_VERSION}</span></h2>
         <!-- IF S_DOWNLOADCENTER_CONFIRM_EXPIRED --><p class="downloadcenter-confirm-expired">{L_DOWNLOADCENTER_CONFIRM_EXPIRED}</p><!-- ENDIF -->
-        <p>{L_DOWNLOADCENTER_CONFIRM_EXPLAIN}</p>
+        <!-- IF DOWNLOADCENTER_CHECK_ERROR --><p class="downloadcenter-confirm-expired" role="alert">{DOWNLOADCENTER_CHECK_ERROR}</p><!-- ENDIF -->
+        <p><!-- IF S_DOWNLOADCENTER_CHECK -->{L_DOWNLOADCENTER_CHECK_EXPLAIN}<!-- ELSE -->{L_DOWNLOADCENTER_CONFIRM_EXPLAIN}<!-- ENDIF --></p>
         <form method="post" action="{U_DOWNLOADCENTER_CONFIRM_ACTION}">
             <input type="hidden" name="dc_confirm" value="1">
             {S_FORM_TOKEN}
+            <!-- IF S_DOWNLOADCENTER_CHECK -->
+            <input type="hidden" name="dc_check" value="1">
+            <fieldset class="fields2 downloadcenter-confirm-check">
+                <!-- DEFINE $CAPTCHA_TAB_INDEX = 1 -->
+                <!-- INCLUDE {DOWNLOADCENTER_CAPTCHA_TEMPLATE} -->
+            </fieldset>
+            <!-- ENDIF -->
             <button type="submit" class="button button1 downloadcenter-primary-button">{L_DOWNLOADCENTER_CONFIRM_BUTTON}</button>
         </form>
-        <p class="downloadcenter-confirm-links"><a href="{U_DOWNLOADCENTER_CONFIRM_ITEM}">{L_DOWNLOADCENTER_VIEW_DETAILS}</a></p>
+        <!-- IF U_DOWNLOADCENTER_CONFIRM_ITEM --><p class="downloadcenter-confirm-links"><a href="{U_DOWNLOADCENTER_CONFIRM_ITEM}">{L_DOWNLOADCENTER_VIEW_DETAILS}</a></p><!-- ENDIF -->
     </section>
 </div>
 

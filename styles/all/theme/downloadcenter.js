@@ -231,7 +231,7 @@
 
 		var sheet = document.createElement('style');
 		sheet.id = 'downloadcenter-style-palette';
-		sheet.textContent = 'html[data-dc-palette="style"] .downloadcenter-wrap,html[data-dc-palette="style"] .downloadcenter-lightbox{' + declarations + '}';
+		sheet.textContent = 'html[data-dc-palette="style"] .downloadcenter-wrap,html[data-dc-palette="style"] .downloadcenter-lightbox,html[data-dc-palette="style"] .downloadcenter-login-modal{' + declarations + '}';
 		document.head.appendChild(sheet);
 		document.documentElement.setAttribute('data-dc-palette', 'style');
 	}
@@ -513,5 +513,117 @@
 			pending = false;
 			form.submit();
 		}, readyAt - Date.now());
+	});
+}());
+
+
+/*
+ * Login prompt: when downloads require an account, a guest's download button
+ * carries data-downloadcenter-login-prompt and links to the login page. With
+ * JavaScript the click opens a dialog offering to log in or register instead.
+ */
+(function () {
+	'use strict';
+
+	var opener = null;
+
+	function modal() {
+		return document.querySelector('[data-downloadcenter-login-modal]');
+	}
+
+	function focusable(box) {
+		return Array.prototype.slice.call(box.querySelectorAll('a[href], button:not([disabled])'));
+	}
+
+	function open(trigger) {
+		var box = modal();
+		if (!box) {
+			return false;
+		}
+
+		// Out of the page wrapper, so no style rule on an ancestor can clip or offset it.
+		if (box.parentNode !== document.body) {
+			document.body.appendChild(box);
+		}
+
+		var login = box.querySelector('[data-downloadcenter-login-link]');
+		if (login && trigger.getAttribute('href')) {
+			// Each button returns to its own item after the login.
+			login.setAttribute('href', trigger.getAttribute('href'));
+		}
+
+		opener = trigger;
+		box.hidden = false;
+		document.documentElement.classList.add('downloadcenter-login-open');
+		(login || box.querySelector('.downloadcenter-login-dialog')).focus();
+		return true;
+	}
+
+	function close() {
+		var box = modal();
+		if (!box || box.hidden) {
+			return;
+		}
+
+		box.hidden = true;
+		document.documentElement.classList.remove('downloadcenter-login-open');
+		if (opener && opener.focus) {
+			opener.focus();
+		}
+		opener = null;
+	}
+
+	document.addEventListener('click', function (event) {
+		var target = event.target && event.target.closest ? event.target : null;
+		if (!target) {
+			return;
+		}
+
+		if (target.closest('[data-downloadcenter-login-close]') || target.hasAttribute('data-downloadcenter-login-modal')) {
+			close();
+			return;
+		}
+
+		// A modified click (new tab, new window) keeps the plain link to the login page.
+		if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+			return;
+		}
+
+		var trigger = target.closest('a[data-downloadcenter-login-prompt]');
+		if (trigger && open(trigger)) {
+			event.preventDefault();
+		}
+	});
+
+	document.addEventListener('keydown', function (event) {
+		var box = modal();
+		if (!box || box.hidden) {
+			return;
+		}
+
+		if (event.key === 'Escape') {
+			close();
+			return;
+		}
+
+		if (event.key !== 'Tab') {
+			return;
+		}
+
+		// Keep the keyboard inside the dialog while it is open.
+		var items = focusable(box);
+		if (!items.length) {
+			return;
+		}
+
+		var first = items[0];
+		var last = items[items.length - 1];
+		if (event.shiftKey && (document.activeElement === first || !box.contains(document.activeElement))) {
+			event.preventDefault();
+			last.focus();
+		} else if (!event.shiftKey && (document.activeElement === last || !box.contains(document.activeElement))) {
+			event.preventDefault();
+			first.focus();
+		}
 	});
 }());

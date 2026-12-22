@@ -1,0 +1,15 @@
+<!-- IF S_DOWNLOADCENTER_LOGIN_PROMPT -->
+    <div class="downloadcenter-login-modal" data-downloadcenter-login-modal hidden>
+        <div class="downloadcenter-login-dialog" role="dialog" aria-modal="true" aria-labelledby="downloadcenter-login-title" aria-describedby="downloadcenter-login-text" tabindex="-1">
+            <button type="button" class="downloadcenter-login-close" data-downloadcenter-login-close aria-label="{L_DOWNLOADCENTER_CLOSE}">&times;</button>
+            <div class="downloadcenter-login-icon" aria-hidden="true"><i class="icon fa-lock fa-fw"></i></div>
+            <h3 id="downloadcenter-login-title">{L_DOWNLOADCENTER_LOGIN_PROMPT_TITLE}</h3>
+            <p id="downloadcenter-login-text"><!-- IF U_DOWNLOADCENTER_REGISTER -->{L_DOWNLOADCENTER_LOGIN_PROMPT_EXPLAIN}<!-- ELSE -->{L_DOWNLOADCENTER_LOGIN_PROMPT_EXPLAIN_NO_REGISTER}<!-- ENDIF --></p>
+            <!-- IF DOWNLOADCENTER_LOGIN_PROMPT_MIN_POSTS --><p class="downloadcenter-login-note">{DOWNLOADCENTER_LOGIN_PROMPT_MIN_POSTS}</p><!-- ENDIF -->
+            <div class="downloadcenter-login-actions">
+                <a class="button button1" href="{U_DOWNLOADCENTER_LOGIN}" rel="nofollow" data-downloadcenter-login-link>{L_LOGIN}</a>
+                <!-- IF U_DOWNLOADCENTER_REGISTER --><a class="button" href="{U_DOWNLOADCENTER_REGISTER}" rel="nofollow">{L_REGISTER}</a><!-- ENDIF -->
+            </div>
+        </div>
+    </div>
+<!-- ENDIF -->

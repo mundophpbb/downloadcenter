@@ -26,6 +26,15 @@ class bot_detector
 	/** Guest download recorded before 1.3.13, when the browser was not stored. */
 	const SOURCE_UNKNOWN = 2;
 
+	/**
+	 * Guest download that looks automated although the browser name is a normal one
+	 * (from 1.3.22 on). It is a suspicion, not a certainty: public totals keep it.
+	 */
+	const SOURCE_SUSPECT = 3;
+
+	/** Browsers this many versions behind (about two years) are reported as outdated. */
+	const OUTDATED_VERSIONS = 24;
+
 	/** config_text key with the admin's extra identifiers, one per line. */
 	const CONFIG_TEXT_KEY = 'mundophpbb_downloadcenter_bot_patterns';
 
@@ -141,6 +150,71 @@ class bot_detector
 		}
 
 		return '';
+	}
+
+	/**
+	 * Signs that a browser name was made up. Each value is the end of a
+	 * DOWNLOADCENTER_SUSPECT_* language key. An empty list means nothing odd.
+	 *
+	 * @param string $user_agent
+	 * @param int    $now Unix time
+	 * @return string[]
+	 */
+	public static function suspicions($user_agent, $now)
+	{
+		$ua = (string) $user_agent;
+		$reasons = [];
+
+		// Desktop Chrome has reported only "major.0.0.0" since version 110. Android web views and
+		// programs built on Chromium may still send the full number, so they are left out.
+		if (preg_match('~^Mozilla/5\.0 \((?:Windows NT|X11|Macintosh)[^)]*\) AppleWebKit/537\.36 \(KHTML, like Gecko\) Chrome/(\d+)\.(\d+\.\d+\.\d+) Safari/537\.36$~D', $ua, $matches)
+			&& (int) $matches[1] >= 110 && $matches[2] !== '0.0.0')
+		{
+			$reasons[] = 'FULL_VERSION';
+		}
+
+		if (self::is_outdated_browser($ua, $now))
+		{
+			$reasons[] = 'OUTDATED';
+		}
+
+		return $reasons;
+	}
+
+	/**
+	 * Whether a Chrome, Edge or Firefox is far behind the current version.
+	 *
+	 * The current version is estimated from the date with one release every four
+	 * weeks. Browsers release at least that often, so the estimate errs on the
+	 * side of not reporting. The last versions that old systems can run are
+	 * accepted, because people do stay on them.
+	 *
+	 * @param string $ua
+	 * @param int    $now Unix time
+	 * @return bool
+	 */
+	protected static function is_outdated_browser($ua, $now)
+	{
+		if (preg_match('~\bFirefox/(\d+)~', $ua, $matches))
+		{
+			// Firefox 121: 19 December 2023. 115: extended support for Windows 7/8 and old macOS.
+			$current = 121 + (int) floor(($now - 1702944000) / (28 * 86400));
+			$last_supported = [115];
+		}
+		else if (preg_match('~\bChrome/(\d+)~', $ua, $matches) && strpos($ua, 'Android') === false)
+		{
+			// Chrome 120: 5 December 2023. 109: Windows 7/8; 116, 128 and 138: old macOS.
+			$current = 120 + (int) floor(($now - 1701734400) / (28 * 86400));
+			$last_supported = (strpos($ua, 'Macintosh') !== false) ? [116, 128, 138] : [109];
+		}
+		else
+		{
+			return false;
+		}
+
+		$version = (int) $matches[1];
+
+		return $version < $current - self::OUTDATED_VERSIONS && !in_array($version, $last_supported, true);
 	}
 
 	/**
