@@ -1,33 +1,55 @@
-<!-- INCLUDECSS @mundophpbb_downloadcenter/acp_downloadcenter.css -->
+{% INCLUDECSS '@mundophpbb_downloadcenter/acp_downloadcenter.css' %}
+{% INCLUDEJS '@mundophpbb_downloadcenter/acp_downloadcenter.js' %}
 <!-- INCLUDE overall_header.html -->
-<link href="{T_FONT_AWESOME_LINK}" rel="stylesheet">
 
-<div class="downloadcenter-acp mphpbb-dc-admin">
-<header class="dc-admin-header">
-    <div class="dc-admin-title">
-        <span class="dc-admin-icon" aria-hidden="true"><i class="fa fa-download"></i></span>
-        <div>
-            <h1>{L_ACP_DOWNLOADCENTER_TITLE}</h1>
-            <p class="dc-admin-intro">{L_ACP_DOWNLOADCENTER_EXPLAIN}</p>
-        </div>
-    </div>
-    <div class="dc-admin-actions">
-        <span class="dc-tag"><i class="fa fa-tag" aria-hidden="true"></i> v{DOWNLOADCENTER_EXTENSION_VERSION}</span>
-        <!-- IF U_DOWNLOADCENTER_PUBLIC --><a class="button2" href="{U_DOWNLOADCENTER_PUBLIC}"><i class="fa fa-external-link" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_VIEW_PUBLIC}</a><!-- ENDIF -->
-    </div>
+<div class="dca-admin mphpbb-dc-admin downloadcenter-acp">
+
+<header class="dca-hero">
+	<div class="dca-hero-icon" aria-hidden="true"><i class="icon fa-download fa-fw"></i></div>
+	<div class="dca-hero-text">
+		<h1>{L_ACP_DOWNLOADCENTER_TITLE}<!-- IF DOWNLOADCENTER_EXTENSION_VERSION --> <span class="dca-version">v{DOWNLOADCENTER_EXTENSION_VERSION}</span><!-- ENDIF --></h1>
+		<p>{L_ACP_DOWNLOADCENTER_EXPLAIN}</p>
+	</div>
+	<div class="dca-hero-status">
+		<span class="dca-chip"><span class="dca-chip-dot<!-- IF not S_DCA_ENABLED --> dca-chip-dot-warn<!-- ENDIF -->" aria-hidden="true"></span><!-- IF S_DCA_ENABLED -->{L_DCA_ACTIVE}<!-- ELSE -->{L_DCA_INACTIVE}<!-- ENDIF --></span>
+		<!-- IF U_DOWNLOADCENTER_PUBLIC --><a class="button2" href="{U_DOWNLOADCENTER_PUBLIC}"><i class="icon fa-external-link fa-fw" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_VIEW_PUBLIC}</a><!-- ENDIF -->
+	</div>
 </header>
 
-<nav class="dc-tabs" aria-label="{L_ACP_DOWNLOADCENTER_SECTIONS}">
-    <a href="{U_DASHBOARD}"<!-- IF S_MODE_DASHBOARD --> aria-current="page"<!-- ENDIF -->><i class="fa fa-tachometer" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_DASHBOARD}</a>
-    <a href="{U_ITEMS}"<!-- IF S_MODE_ITEMS --> aria-current="page"<!-- ENDIF -->><i class="fa fa-cubes" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_ITEMS}</a>
-    <a href="{U_PENDING}"<!-- IF S_MODE_PENDING --> aria-current="page"<!-- ENDIF -->><i class="fa fa-clock-o" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_PENDING_ITEMS}<!-- IF S_HAS_PENDING_GLOBAL --> <span class="dc-count">{PENDING_TOTAL_GLOBAL}</span><!-- ENDIF --></a>
-    <a href="{U_CATEGORIES}"<!-- IF S_MODE_CATEGORIES --> aria-current="page"<!-- ENDIF -->><i class="fa fa-folder-open" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_CATEGORIES}</a>
-    <a href="{U_FILES}"<!-- IF S_MODE_FILES --> aria-current="page"<!-- ENDIF -->><i class="fa fa-file-archive-o" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_FILES}</a>
-    <a href="{U_SETTINGS}"<!-- IF S_MODE_SETTINGS --> aria-current="page"<!-- ENDIF -->><i class="fa fa-cog" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_SETTINGS}</a>
-    <a href="{U_INTEGRITY}"<!-- IF S_MODE_INTEGRITY --> aria-current="page"<!-- ENDIF -->><i class="fa fa-check-square-o" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_INTEGRITY}</a>
-    <a href="{U_DIAGNOSTICS}"<!-- IF S_MODE_DIAGNOSTICS --> aria-current="page"<!-- ENDIF -->><i class="fa fa-stethoscope" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_DIAGNOSTICS}</a>
-    <a href="{U_LOGS}"<!-- IF S_MODE_LOGS --> aria-current="page"<!-- ENDIF -->><i class="fa fa-list-alt" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_LOGS}</a>
+<div class="dca-layout">
+<nav class="dca-nav" aria-label="{L_ACP_DOWNLOADCENTER_SECTIONS}">
+<!-- BEGIN dca_groups -->
+	<div class="dca-nav-group dca-nav-{dca_groups.KEY}">
+		<span class="dca-nav-title">{dca_groups.TITLE}</span>
+		<ul>
+		<!-- BEGIN tabs --><li><a href="{dca_groups.tabs.URL}"<!-- IF dca_groups.tabs.ACTIVE --> class="dca-current" aria-current="page"<!-- ENDIF -->><i class="icon {dca_groups.tabs.ICON} fa-fw" aria-hidden="true"></i><span>{dca_groups.tabs.TITLE}</span><!-- IF dca_groups.tabs.COUNT --><span class="dca-nav-count">{dca_groups.tabs.COUNT}</span><!-- ENDIF --></a></li><!-- END tabs -->
+		</ul>
+	</div>
+<!-- END dca_groups -->
 </nav>
+
+<main class="dca-main">
+<div class="dca-page-head">
+	<h2><i class="icon {DCA_TAB_ICON} fa-fw" aria-hidden="true"></i> {DCA_TAB_TITLE}</h2>
+	<!-- IF U_DCA_HELP --><a class="button2 dca-help-link" href="{U_DCA_HELP}"><i class="icon fa-question-circle fa-fw" aria-hidden="true"></i> {L_DCA_HELP}</a><!-- ENDIF -->
+</div>
+<div class="dca-body">
+<!-- IF S_DCA_NEEDS_MIGRATION --><div class="dca-alert dca-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{L_DCA_NEEDS_MIGRATION}</p></div><!-- ENDIF -->
+
+<!-- IF S_DCA_HELP -->
+<p class="dca-lead">{L_DCA_HELP_INTRO}</p>
+<section class="dca-card" id="dca-help-top">
+	<h3 class="dca-card-title"><i class="icon fa-list-ol fa-fw" aria-hidden="true"></i> {L_DCA_HELP_CONTENTS}</h3>
+	<ol class="dca-help-toc"><!-- BEGIN dca_help --><li><a href="#{dca_help.ID}">{dca_help.TITLE}</a></li><!-- END dca_help --></ol>
+</section>
+<!-- BEGIN dca_help -->
+<section class="dca-card dca-help-section" id="{dca_help.ID}">
+	<h3 class="dca-card-title"><span class="dca-badge dca-badge-info">{dca_help.NUMBER}</span> {dca_help.TITLE}<a class="dca-help-top" href="#dca-help-top" title="{L_DCA_HELP_TOP}"><i class="icon fa-arrow-up fa-fw" aria-hidden="true"></i><span class="sr-only">{L_DCA_HELP_TOP}</span></a></h3>
+	<div class="dca-help-body">{dca_help.BODY}</div>
+</section>
+<!-- END dca_help -->
+<!-- ENDIF -->
+
 
 <!-- IF S_MODE_DASHBOARD -->
 <div class="downloadcenter-acp-guide">
@@ -42,42 +64,57 @@
 </div>
 <!-- ENDIF -->
 
-<!-- IF S_HAS_PENDING_GLOBAL -->
-<div class="downloadcenter-acp-pending-alert" role="status" aria-live="polite">
-    <strong>{L_ACP_DOWNLOADCENTER_PENDING_ALERT} <span class="downloadcenter-acp-badge">{PENDING_TOTAL_GLOBAL}</span></strong>
+<!-- IF S_HAS_PENDING_GLOBAL and not S_DCA_HELP and not S_MODE_PENDING -->
+<div class="dca-alert dca-alert-warn" role="status" aria-live="polite"><i class="icon fa-clock-o fa-fw" aria-hidden="true"></i><div class="dca-alert-body"><strong>{L_ACP_DOWNLOADCENTER_PENDING_ALERT} <span class="downloadcenter-acp-badge">{PENDING_TOTAL_GLOBAL}</span></strong>
     <p>{L_ACP_DOWNLOADCENTER_PENDING_ALERT_EXPLAIN}</p>
-    <p><a class="button2" href="{U_PENDING}">{L_ACP_DOWNLOADCENTER_REVIEW_PENDING}</a></p>
-</div>
+    <p><a class="button2" href="{U_PENDING}">{L_ACP_DOWNLOADCENTER_REVIEW_PENDING}</a></p></div></div>
 <!-- ENDIF -->
 
 <!-- IF S_MODE_DASHBOARD -->
-<div class="downloadcenter-acp-note">
-    <strong>{L_ACP_DOWNLOADCENTER_DASHBOARD_FLOW}</strong>
-    <p>{L_ACP_DOWNLOADCENTER_DASHBOARD_FLOW_EXPLAIN}</p>
-</div>
+<div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><div class="dca-alert-body"><strong>{L_ACP_DOWNLOADCENTER_DASHBOARD_FLOW}</strong>
+    <p>{L_ACP_DOWNLOADCENTER_DASHBOARD_FLOW_EXPLAIN}</p></div></div>
 
-<div class="downloadcenter-acp-stats-grid">
-    <div class="downloadcenter-acp-stat"><strong>{DASHBOARD_TOTAL_ITEMS}</strong><span>{L_ACP_DOWNLOADCENTER_DASHBOARD_TOTAL_ITEMS}</span></div>
-    <div class="downloadcenter-acp-stat"><strong>{DASHBOARD_READY_ITEMS}</strong><span>{L_ACP_DOWNLOADCENTER_DASHBOARD_READY_ITEMS}</span></div>
-    <div class="downloadcenter-acp-stat"><strong>{DASHBOARD_ITEMS_WITHOUT_VERSION}</strong><span>{L_ACP_DOWNLOADCENTER_DASHBOARD_WITHOUT_VERSION}</span></div>
-    <div class="downloadcenter-acp-stat"><strong>{DASHBOARD_ITEMS_WITH_FILE_PROBLEMS}</strong><span>{L_ACP_DOWNLOADCENTER_DASHBOARD_FILE_PROBLEMS}</span></div>
-    <div class="downloadcenter-acp-stat"><strong>{DASHBOARD_TOTAL_PENDING_ITEMS}</strong><span>{L_ACP_DOWNLOADCENTER_DASHBOARD_TOTAL_PENDING_ITEMS}</span></div>
-    <div class="downloadcenter-acp-stat"><strong>{DASHBOARD_TOTAL_DOWNLOADS}</strong><span>{L_ACP_DOWNLOADCENTER_DASHBOARD_TOTAL_DOWNLOADS}</span></div>
+<div class="dca-stats downloadcenter-acp-stats-grid">
+    <div class="dca-stat downloadcenter-acp-stat"><strong>{DASHBOARD_TOTAL_ITEMS}</strong><span>{L_ACP_DOWNLOADCENTER_DASHBOARD_TOTAL_ITEMS}</span></div>
+    <div class="dca-stat downloadcenter-acp-stat"><strong>{DASHBOARD_READY_ITEMS}</strong><span>{L_ACP_DOWNLOADCENTER_DASHBOARD_READY_ITEMS}</span></div>
+    <div class="dca-stat downloadcenter-acp-stat"><strong>{DASHBOARD_ITEMS_WITHOUT_VERSION}</strong><span>{L_ACP_DOWNLOADCENTER_DASHBOARD_WITHOUT_VERSION}</span></div>
+    <div class="dca-stat downloadcenter-acp-stat"><strong>{DASHBOARD_ITEMS_WITH_FILE_PROBLEMS}</strong><span>{L_ACP_DOWNLOADCENTER_DASHBOARD_FILE_PROBLEMS}</span></div>
+    <div class="dca-stat downloadcenter-acp-stat"><strong>{DASHBOARD_TOTAL_PENDING_ITEMS}</strong><span>{L_ACP_DOWNLOADCENTER_DASHBOARD_TOTAL_PENDING_ITEMS}</span></div>
+    <div class="dca-stat downloadcenter-acp-stat"><strong>{DASHBOARD_TOTAL_DOWNLOADS}</strong><span>{L_ACP_DOWNLOADCENTER_DASHBOARD_TOTAL_DOWNLOADS}</span></div>
 </div>
 
 <div class="downloadcenter-source-panel">
     <h3>{L_ACP_DOWNLOADCENTER_SOURCE_TITLE}</h3>
     <p>{L_ACP_DOWNLOADCENTER_SOURCE_EXPLAIN}</p>
-    <div class="downloadcenter-acp-stats-grid downloadcenter-source-grid">
-        <a class="downloadcenter-acp-stat downloadcenter-source-stat human" href="{U_DASHBOARD_HUMAN_LOGS}"><strong>{DASHBOARD_HUMAN_DOWNLOADS}</strong><span>{L_ACP_DOWNLOADCENTER_SOURCE_HUMAN_PLURAL}<!-- IF DASHBOARD_HUMAN_PERCENT --> &middot; {DASHBOARD_HUMAN_PERCENT}<!-- ENDIF --></span></a>
-        <a class="downloadcenter-acp-stat downloadcenter-source-stat bot" href="{U_DASHBOARD_BOT_LOGS}"><strong>{DASHBOARD_BOT_DOWNLOADS}</strong><span>{L_ACP_DOWNLOADCENTER_SOURCE_BOT_PLURAL}<!-- IF DASHBOARD_BOT_PERCENT --> &middot; {DASHBOARD_BOT_PERCENT}<!-- ENDIF --></span></a>
+    <div class="dca-stats downloadcenter-acp-stats-grid downloadcenter-source-grid">
+        <a class="dca-stat downloadcenter-acp-stat downloadcenter-source-stat human" href="{U_DASHBOARD_HUMAN_LOGS}"><strong>{DASHBOARD_HUMAN_DOWNLOADS}</strong><span>{L_ACP_DOWNLOADCENTER_SOURCE_HUMAN_PLURAL}<!-- IF DASHBOARD_HUMAN_PERCENT --> &middot; {DASHBOARD_HUMAN_PERCENT}<!-- ENDIF --></span></a>
+        <a class="dca-stat downloadcenter-acp-stat downloadcenter-source-stat suspect" href="{U_DASHBOARD_SUSPECT_LOGS}"><strong>{DASHBOARD_SUSPECT_DOWNLOADS}</strong><span>{L_ACP_DOWNLOADCENTER_SOURCE_SUSPECT_PLURAL}<!-- IF DASHBOARD_SUSPECT_PERCENT --> &middot; {DASHBOARD_SUSPECT_PERCENT}<!-- ENDIF --></span></a>
+        <a class="dca-stat downloadcenter-acp-stat downloadcenter-source-stat bot" href="{U_DASHBOARD_BOT_LOGS}"><strong>{DASHBOARD_BOT_DOWNLOADS}</strong><span>{L_ACP_DOWNLOADCENTER_SOURCE_BOT_PLURAL}<!-- IF DASHBOARD_BOT_PERCENT --> &middot; {DASHBOARD_BOT_PERCENT}<!-- ENDIF --></span></a>
         <!-- IF S_DASHBOARD_HAS_UNKNOWN_DOWNLOADS -->
-        <div class="downloadcenter-acp-stat downloadcenter-source-stat unknown"><strong>{DASHBOARD_UNKNOWN_DOWNLOADS}</strong><span>{L_ACP_DOWNLOADCENTER_SOURCE_UNKNOWN_PLURAL}</span></div>
+        <div class="dca-stat downloadcenter-acp-stat downloadcenter-source-stat unknown"><strong>{DASHBOARD_UNKNOWN_DOWNLOADS}</strong><span>{L_ACP_DOWNLOADCENTER_SOURCE_UNKNOWN_PLURAL}</span></div>
         <!-- ENDIF -->
     </div>
     <!-- IF S_DASHBOARD_HAS_UNKNOWN_DOWNLOADS --><p class="downloadcenter-source-note">{L_ACP_DOWNLOADCENTER_SOURCE_UNKNOWN_EXPLAIN}</p><!-- ENDIF -->
     <p class="downloadcenter-source-note"><!-- IF S_DASHBOARD_GUEST_CONFIRM -->{DASHBOARD_GUEST_CONFIRM_SHOWN}<!-- ELSE -->{L_ACP_DOWNLOADCENTER_GUEST_CONFIRM_OFF}<!-- ENDIF --></p>
 </div>
+
+<!-- IF S_DASHBOARD_ORIGINS -->
+<section class="dca-card">
+    <h3 class="dca-card-title"><i class="icon fa-sign-in fa-fw" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_ORIGINS_TITLE}</h3>
+    <p>{L_ACP_DOWNLOADCENTER_ORIGINS_EXPLAIN}</p>
+    <!-- IF S_DASHBOARD_HAS_ORIGINS -->
+    <ul class="dca-origins">
+    <!-- BEGIN dashboard_origins -->
+        <li><a class="dca-origin-host" href="{dashboard_origins.U_LOGS}">{dashboard_origins.HOST}</a><span class="dca-origin-bar" aria-hidden="true"><span style="width: {dashboard_origins.PERCENT}%"></span></span><span class="dca-origin-total">{dashboard_origins.TOTAL} &middot; {dashboard_origins.PERCENT}%</span></li>
+    <!-- END dashboard_origins -->
+        <li><span class="dca-origin-host dca-muted">{L_ACP_DOWNLOADCENTER_ORIGINS_DIRECT}</span><span class="dca-origin-bar" aria-hidden="true"></span><span class="dca-origin-total">{DASHBOARD_ORIGIN_DIRECT}</span></li>
+    </ul>
+    <!-- ELSE -->
+    <p class="dca-muted">{L_ACP_DOWNLOADCENTER_ORIGINS_EMPTY}</p>
+    <!-- ENDIF -->
+</section>
+<!-- ENDIF -->
+
 
 <div class="downloadcenter-dashboard-alert-grid">
     <!-- IF S_DASHBOARD_HAS_ATTENTION -->
@@ -119,8 +156,8 @@
 </div>
 
 <!-- IF S_DASHBOARD_HAS_ATTENTION -->
-<h2>{L_ACP_DOWNLOADCENTER_DASHBOARD_ATTENTION_ITEMS}</h2>
-<table class="table1 zebra-table">
+<h3 class="dca-section-title">{L_ACP_DOWNLOADCENTER_DASHBOARD_ATTENTION_ITEMS}</h3>
+<div class="dca-table"><table class="dca-grid-table">
     <thead>
         <tr>
             <th>{L_ACP_DOWNLOADCENTER_ITEM_NAME}</th>
@@ -141,11 +178,11 @@
         </tr>
     <!-- END dashboard_attention_items -->
     </tbody>
-</table>
+</table></div>
 <!-- ENDIF -->
 
-<h2>{L_ACP_DOWNLOADCENTER_DASHBOARD_TOP_ITEMS}</h2>
-<table class="table1 zebra-table">
+<h3 class="dca-section-title">{L_ACP_DOWNLOADCENTER_DASHBOARD_TOP_ITEMS}</h3>
+<div class="dca-table"><table class="dca-grid-table">
     <thead>
         <tr>
             <th>{L_ACP_DOWNLOADCENTER_ITEM_NAME}</th>
@@ -162,7 +199,7 @@
             <td><strong>{dashboard_top_items.ITEM_NAME}</strong><br><span>ID: {dashboard_top_items.ITEM_ID}</span></td>
             <td>{dashboard_top_items.CATEGORY_NAME}</td>
             <td>{dashboard_top_items.USERNAME}</td>
-            <td><strong>{dashboard_top_items.DOWNLOADS}</strong><br><span class="downloadcenter-source-split"><span class="human">{L_ACP_DOWNLOADCENTER_SOURCE_HUMAN_PLURAL}{L_COLON} {dashboard_top_items.HUMAN_DOWNLOADS}</span> &middot; <span class="bot">{L_ACP_DOWNLOADCENTER_SOURCE_BOT_PLURAL}{L_COLON} {dashboard_top_items.BOT_DOWNLOADS}</span><!-- IF dashboard_top_items.UNKNOWN_DOWNLOADS --> &middot; <span class="unknown">{L_ACP_DOWNLOADCENTER_SOURCE_UNKNOWN_PLURAL}{L_COLON} {dashboard_top_items.UNKNOWN_DOWNLOADS}</span><!-- ENDIF --></span></td>
+            <td><strong>{dashboard_top_items.DOWNLOADS}</strong><br><span class="downloadcenter-source-split"><span class="human">{L_ACP_DOWNLOADCENTER_SOURCE_HUMAN_PLURAL}{L_COLON} {dashboard_top_items.HUMAN_DOWNLOADS}</span> &middot; <!-- IF dashboard_top_items.SUSPECT_DOWNLOADS --><span class="suspect">{L_ACP_DOWNLOADCENTER_SOURCE_SUSPECT_PLURAL}{L_COLON} {dashboard_top_items.SUSPECT_DOWNLOADS}</span> &middot; <!-- ENDIF --><span class="bot">{L_ACP_DOWNLOADCENTER_SOURCE_BOT_PLURAL}{L_COLON} {dashboard_top_items.BOT_DOWNLOADS}</span><!-- IF dashboard_top_items.UNKNOWN_DOWNLOADS --> &middot; <span class="unknown">{L_ACP_DOWNLOADCENTER_SOURCE_UNKNOWN_PLURAL}{L_COLON} {dashboard_top_items.UNKNOWN_DOWNLOADS}</span><!-- ENDIF --></span></td>
             <td>{dashboard_top_items.UPDATED}</td>
             <td><a href="{dashboard_top_items.U_EDIT}">{L_EDIT}</a></td>
         </tr>
@@ -170,10 +207,10 @@
         <tr><td colspan="6">{L_ACP_DOWNLOADCENTER_DASHBOARD_NO_TOP_ITEMS}</td></tr>
     <!-- END dashboard_top_items -->
     </tbody>
-</table>
+</table></div>
 
-<h2>{L_ACP_DOWNLOADCENTER_DASHBOARD_TOP_VERSIONS}</h2>
-<table class="table1 zebra-table">
+<h3 class="dca-section-title">{L_ACP_DOWNLOADCENTER_DASHBOARD_TOP_VERSIONS}</h3>
+<div class="dca-table"><table class="dca-grid-table">
     <thead>
         <tr>
             <th>{L_ACP_DOWNLOADCENTER_VERSION_NUMBER}</th>
@@ -190,7 +227,7 @@
             <td><strong>{dashboard_top_versions.VERSION_NUMBER}</strong><br><span>ID: {dashboard_top_versions.VERSION_ID}</span></td>
             <td>{dashboard_top_versions.ITEM_NAME}</td>
             <td>{dashboard_top_versions.PHPBB_VERSION}</td>
-            <td><strong>{dashboard_top_versions.DOWNLOADS}</strong><br><span class="downloadcenter-source-split"><span class="human">{L_ACP_DOWNLOADCENTER_SOURCE_HUMAN_PLURAL}{L_COLON} {dashboard_top_versions.HUMAN_DOWNLOADS}</span> &middot; <span class="bot">{L_ACP_DOWNLOADCENTER_SOURCE_BOT_PLURAL}{L_COLON} {dashboard_top_versions.BOT_DOWNLOADS}</span><!-- IF dashboard_top_versions.UNKNOWN_DOWNLOADS --> &middot; <span class="unknown">{L_ACP_DOWNLOADCENTER_SOURCE_UNKNOWN_PLURAL}{L_COLON} {dashboard_top_versions.UNKNOWN_DOWNLOADS}</span><!-- ENDIF --></span></td>
+            <td><strong>{dashboard_top_versions.DOWNLOADS}</strong><br><span class="downloadcenter-source-split"><span class="human">{L_ACP_DOWNLOADCENTER_SOURCE_HUMAN_PLURAL}{L_COLON} {dashboard_top_versions.HUMAN_DOWNLOADS}</span> &middot; <!-- IF dashboard_top_versions.SUSPECT_DOWNLOADS --><span class="suspect">{L_ACP_DOWNLOADCENTER_SOURCE_SUSPECT_PLURAL}{L_COLON} {dashboard_top_versions.SUSPECT_DOWNLOADS}</span> &middot; <!-- ENDIF --><span class="bot">{L_ACP_DOWNLOADCENTER_SOURCE_BOT_PLURAL}{L_COLON} {dashboard_top_versions.BOT_DOWNLOADS}</span><!-- IF dashboard_top_versions.UNKNOWN_DOWNLOADS --> &middot; <span class="unknown">{L_ACP_DOWNLOADCENTER_SOURCE_UNKNOWN_PLURAL}{L_COLON} {dashboard_top_versions.UNKNOWN_DOWNLOADS}</span><!-- ENDIF --></span></td>
             <td>{dashboard_top_versions.CREATED}</td>
             <td><a href="{dashboard_top_versions.U_EDIT}">{L_EDIT}</a></td>
         </tr>
@@ -198,10 +235,10 @@
         <tr><td colspan="6">{L_ACP_DOWNLOADCENTER_DASHBOARD_NO_TOP_VERSIONS}</td></tr>
     <!-- END dashboard_top_versions -->
     </tbody>
-</table>
+</table></div>
 
-<h2>{L_ACP_DOWNLOADCENTER_DASHBOARD_RECENT_DOWNLOADS}</h2>
-<table class="table1 zebra-table">
+<h3 class="dca-section-title">{L_ACP_DOWNLOADCENTER_DASHBOARD_RECENT_DOWNLOADS}</h3>
+<div class="dca-table"><table class="dca-grid-table">
     <thead>
         <tr>
             <th>{L_ACP_DOWNLOADCENTER_LOG_TIME}</th>
@@ -224,10 +261,10 @@
         <tr><td colspan="5">{L_ACP_DOWNLOADCENTER_DASHBOARD_NO_RECENT_DOWNLOADS}</td></tr>
     <!-- END dashboard_recent_downloads -->
     </tbody>
-</table>
+</table></div>
 
-<h2>{L_ACP_DOWNLOADCENTER_DASHBOARD_RECENT_ITEMS}</h2>
-<table class="table1 zebra-table">
+<h3 class="dca-section-title">{L_ACP_DOWNLOADCENTER_DASHBOARD_RECENT_ITEMS}</h3>
+<div class="dca-table"><table class="dca-grid-table">
     <thead>
         <tr>
             <th>{L_ACP_DOWNLOADCENTER_ITEM_NAME}</th>
@@ -254,15 +291,13 @@
         <tr><td colspan="7">{L_ACP_DOWNLOADCENTER_DASHBOARD_NO_RECENT_ITEMS}</td></tr>
     <!-- END dashboard_recent_items -->
     </tbody>
-</table>
+</table></div>
 <!-- ENDIF -->
 
 
 <!-- IF S_MODE_DIAGNOSTICS -->
-<div class="downloadcenter-acp-note">
-    <strong>{L_ACP_DOWNLOADCENTER_DIAGNOSTICS_FLOW}</strong>
-    <p>{L_ACP_DOWNLOADCENTER_DIAGNOSTICS_FLOW_EXPLAIN}</p>
-</div>
+<div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><div class="dca-alert-body"><strong>{L_ACP_DOWNLOADCENTER_DIAGNOSTICS_FLOW}</strong>
+    <p>{L_ACP_DOWNLOADCENTER_DIAGNOSTICS_FLOW_EXPLAIN}</p></div></div>
 
 <div class="downloadcenter-diag-summary">
     <span>{L_ACP_DOWNLOADCENTER_DIAG_VERSION}{L_COLON} <strong>{DIAG_EXTENSION_VERSION}</strong></span>
@@ -275,17 +310,17 @@
     <span>{L_ACP_DOWNLOADCENTER_MAX_UPLOAD_MB}{L_COLON} <strong>{DIAG_EXTENSION_LIMIT}</strong></span>
 </div>
 
-<div class="downloadcenter-acp-note">
-    <strong>{L_ACP_DOWNLOADCENTER_DIAG_REBUILD_TITLE}</strong>
+<section class="dca-card">
+    <h3 class="dca-card-title"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_DIAG_REBUILD_TITLE}</h3>
     <p>{L_ACP_DOWNLOADCENTER_DIAG_REBUILD_EXPLAIN}</p>
     <form method="post" action="{U_DIAGNOSTICS}" class="downloadcenter-inline-form">
         <input type="submit" class="button1" name="diagnostics_rebuild" value="{L_ACP_DOWNLOADCENTER_DIAG_REBUILD_BUTTON}" />
         {S_FORM_TOKEN}
     </form>
-</div>
+</section>
 
-<div class="downloadcenter-acp-note">
-    <strong>{L_ACP_DOWNLOADCENTER_PRELAUNCH_TITLE}</strong>
+<section class="dca-card">
+    <h3 class="dca-card-title"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_PRELAUNCH_TITLE}</h3>
     <p>{L_ACP_DOWNLOADCENTER_PRELAUNCH_EXPLAIN}</p>
     <div class="downloadcenter-prelaunch-grid">
         <!-- BEGIN prelaunch_checks -->
@@ -298,7 +333,7 @@
     <div class="downloadcenter-report-actions">
         <a class="button2" href="{U_DIAGNOSTICS_REPORT}">{L_ACP_DOWNLOADCENTER_EXPORT_DIAGNOSTIC_REPORT}</a>
     </div>
-</div>
+</section>
 
 <div class="downloadcenter-diagnostics">
 <!-- BEGIN diagnostics -->
@@ -312,10 +347,8 @@
 
 
 <!-- IF S_MODE_INTEGRITY -->
-<div class="downloadcenter-acp-note">
-    <strong>{L_ACP_DOWNLOADCENTER_INTEGRITY_FLOW}</strong>
-    <p>{L_ACP_DOWNLOADCENTER_INTEGRITY_FLOW_EXPLAIN}</p>
-</div>
+<div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><div class="dca-alert-body"><strong>{L_ACP_DOWNLOADCENTER_INTEGRITY_FLOW}</strong>
+    <p>{L_ACP_DOWNLOADCENTER_INTEGRITY_FLOW_EXPLAIN}</p></div></div>
 
 <div class="downloadcenter-integrity-summary">
     <span>{L_ACP_DOWNLOADCENTER_INTEGRITY_TOTAL}{L_COLON} <strong>{INTEGRITY_TOTAL_ISSUES}</strong></span>
@@ -357,40 +390,42 @@
 <!-- ENDIF -->
 
 <!-- IF S_MODE_SETTINGS -->
-<div class="downloadcenter-acp-note">
-    <strong>{L_ACP_DOWNLOADCENTER_SETTINGS_FLOW}</strong>
-    <p>{L_ACP_DOWNLOADCENTER_SETTINGS_FLOW_EXPLAIN}</p>
-</div>
+<div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><div class="dca-alert-body"><strong>{L_ACP_DOWNLOADCENTER_SETTINGS_FLOW}</strong>
+    <p>{L_ACP_DOWNLOADCENTER_SETTINGS_FLOW_EXPLAIN}</p></div></div>
 <form id="acp_downloadcenter" method="post" action="{U_ACTION}">
-    <fieldset>
-        <legend>{L_ACP_DOWNLOADCENTER_SETTINGS}</legend>
+    <section class="dca-card">
+        <h3 class="dca-card-title">{L_ACP_DOWNLOADCENTER_SETTINGS}</h3>
 
-        <dl>
-            <dt><label for="downloadcenter_enabled">{L_ACP_DOWNLOADCENTER_ENABLED}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_ENABLED_EXPLAIN}</span></dt>
-            <dd>
-                <label><input type="radio" class="radio" name="downloadcenter_enabled" value="1"<!-- IF DOWNLOADCENTER_ENABLED --> checked="checked"<!-- ENDIF -->> {L_YES}</label>
-                <label><input type="radio" class="radio" name="downloadcenter_enabled" value="0"<!-- IF not DOWNLOADCENTER_ENABLED --> checked="checked"<!-- ENDIF -->> {L_NO}</label>
-            </dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><span class="dca-setting-label" id="downloadcenter_enabled_label">{L_ACP_DOWNLOADCENTER_ENABLED}</span><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_ENABLED_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <div class="dca-switch" role="radiogroup" aria-labelledby="downloadcenter_enabled_label">
+                <input type="radio" id="downloadcenter_enabled_1" name="downloadcenter_enabled" value="1"<!-- IF DOWNLOADCENTER_ENABLED --> checked="checked"<!-- ENDIF -->><label for="downloadcenter_enabled_1">{L_YES}</label>
+                <input type="radio" id="downloadcenter_enabled_0" name="downloadcenter_enabled" value="0"<!-- IF not DOWNLOADCENTER_ENABLED --> checked="checked"<!-- ENDIF -->><label for="downloadcenter_enabled_0">{L_NO}</label>
+                </div>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="downloadcenter_allow_submissions">{L_ACP_DOWNLOADCENTER_ALLOW_SUBMISSIONS}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_ALLOW_SUBMISSIONS_EXPLAIN}</span></dt>
-            <dd>
-                <label><input type="radio" class="radio" name="downloadcenter_allow_submissions" value="1"<!-- IF DOWNLOADCENTER_ALLOW_SUBMISSIONS --> checked="checked"<!-- ENDIF -->> {L_YES}</label>
-                <label><input type="radio" class="radio" name="downloadcenter_allow_submissions" value="0"<!-- IF not DOWNLOADCENTER_ALLOW_SUBMISSIONS --> checked="checked"<!-- ENDIF -->> {L_NO}</label>
-            </dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><span class="dca-setting-label" id="downloadcenter_allow_submissions_label">{L_ACP_DOWNLOADCENTER_ALLOW_SUBMISSIONS}</span><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_ALLOW_SUBMISSIONS_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <div class="dca-switch" role="radiogroup" aria-labelledby="downloadcenter_allow_submissions_label">
+                <input type="radio" id="downloadcenter_allow_submissions_1" name="downloadcenter_allow_submissions" value="1"<!-- IF DOWNLOADCENTER_ALLOW_SUBMISSIONS --> checked="checked"<!-- ENDIF -->><label for="downloadcenter_allow_submissions_1">{L_YES}</label>
+                <input type="radio" id="downloadcenter_allow_submissions_0" name="downloadcenter_allow_submissions" value="0"<!-- IF not DOWNLOADCENTER_ALLOW_SUBMISSIONS --> checked="checked"<!-- ENDIF -->><label for="downloadcenter_allow_submissions_0">{L_NO}</label>
+                </div>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="downloadcenter_permission_mode">{L_ACP_DOWNLOADCENTER_PERMISSION_MODE}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_PERMISSION_MODE_EXPLAIN}</span></dt>
-            <dd>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_permission_mode">{L_ACP_DOWNLOADCENTER_PERMISSION_MODE}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_PERMISSION_MODE_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
                 <select name="downloadcenter_permission_mode" id="downloadcenter_permission_mode">
                     <option value="global"<!-- IF S_PERMISSION_MODE_GLOBAL --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_PERMISSION_MODE_GLOBAL}</option>
                     <option value="acl"<!-- IF S_PERMISSION_MODE_ACL --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_PERMISSION_MODE_ACL}</option>
                 </select>
                 <br><span>{DOWNLOADCENTER_PERMISSION_MODE_SUMMARY}</span>
-            </dd>
-        </dl>
+            </div>
+        </div>
 
         <div class="downloadcenter-permission-summary">
             <h3>{L_ACP_DOWNLOADCENTER_PERMISSIONS_SUMMARY}</h3>
@@ -403,16 +438,14 @@
         </div>
 
         <!-- IF S_PERMISSION_HAS_WARNING -->
-        <div class="downloadcenter-permission-warning">
-            <strong>{L_ACP_DOWNLOADCENTER_PERMISSIONS_ATTENTION}</strong><br>
-            {DOWNLOADCENTER_PERMISSION_WARNING}
-        </div>
+        <div class="dca-alert dca-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><div class="dca-alert-body"><strong>{L_ACP_DOWNLOADCENTER_PERMISSIONS_ATTENTION}</strong><br>
+            {DOWNLOADCENTER_PERMISSION_WARNING}</div></div>
         <!-- ENDIF -->
 
         <div class="downloadcenter-acl-checklist">
             <h3>{L_ACP_DOWNLOADCENTER_ACL_DIAGNOSTIC}</h3>
             <p class="downloadcenter-acl-help">{DOWNLOADCENTER_ACL_DIAGNOSTIC_SUMMARY}</p>
-            <table class="table1">
+            <div class="dca-table"><table class="dca-grid-table">
                 <thead>
                     <tr>
                         <th>{L_ACP_DOWNLOADCENTER_ACL_PERMISSION}</th>
@@ -429,204 +462,260 @@
                     </tr>
                 <!-- END acl_permissions -->
                 </tbody>
-            </table>
+            </table></div>
             <p class="downloadcenter-acl-help">{L_ACP_DOWNLOADCENTER_ACL_DIAGNOSTIC_EXPLAIN}</p>
         </div>
 
         <p class="downloadcenter-permissions-note">{L_ACP_DOWNLOADCENTER_PERMISSIONS_FLOW_EXPLAIN}</p>
 
-        <fieldset>
-            <legend>{L_ACP_DOWNLOADCENTER_PERMISSIONS_RULES}</legend>
+        <section class="dca-card">
+            <h3 class="dca-card-title">{L_ACP_DOWNLOADCENTER_PERMISSIONS_RULES}</h3>
 
-        <dl>
-            <dt><label for="downloadcenter_view_access">{L_ACP_DOWNLOADCENTER_VIEW_ACCESS}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_VIEW_ACCESS_EXPLAIN}</span></dt>
-            <dd>
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_view_access">{L_ACP_DOWNLOADCENTER_VIEW_ACCESS}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_VIEW_ACCESS_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
                 <select name="downloadcenter_view_access" id="downloadcenter_view_access">
                     <option value="all"<!-- IF S_VIEW_ACCESS_ALL --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_ACCESS_ALL}</option>
                     <option value="registered"<!-- IF S_VIEW_ACCESS_REGISTERED --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_ACCESS_REGISTERED}</option>
                     <option value="admin"<!-- IF S_VIEW_ACCESS_ADMIN --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_ACCESS_ADMIN}</option>
                 </select>
-            </dd>
-        </dl>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="downloadcenter_download_access">{L_ACP_DOWNLOADCENTER_DOWNLOAD_ACCESS}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_DOWNLOAD_ACCESS_EXPLAIN}</span></dt>
-            <dd>
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_download_access">{L_ACP_DOWNLOADCENTER_DOWNLOAD_ACCESS}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_DOWNLOAD_ACCESS_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
                 <select name="downloadcenter_download_access" id="downloadcenter_download_access">
                     <option value="all"<!-- IF S_DOWNLOAD_ACCESS_ALL --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_ACCESS_ALL}</option>
                     <option value="registered"<!-- IF S_DOWNLOAD_ACCESS_REGISTERED --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_ACCESS_REGISTERED}</option>
                     <option value="admin"<!-- IF S_DOWNLOAD_ACCESS_ADMIN --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_ACCESS_ADMIN}</option>
                 </select>
-            </dd>
-        </dl>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="downloadcenter_submit_access">{L_ACP_DOWNLOADCENTER_SUBMIT_ACCESS}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_SUBMIT_ACCESS_EXPLAIN}</span></dt>
-            <dd>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_submit_access">{L_ACP_DOWNLOADCENTER_SUBMIT_ACCESS}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_SUBMIT_ACCESS_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
                 <select name="downloadcenter_submit_access" id="downloadcenter_submit_access">
                     <option value="registered"<!-- IF S_SUBMIT_ACCESS_REGISTERED --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_ACCESS_REGISTERED}</option>
                     <option value="admin"<!-- IF S_SUBMIT_ACCESS_ADMIN --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_ACCESS_ADMIN}</option>
                 </select>
-            </dd>
-        </dl>
+            </div>
+        </div>
 
-        </fieldset>
+        </section>
 
-        <dl>
-            <dt><label for="downloadcenter_min_posts">{L_ACP_DOWNLOADCENTER_MIN_POSTS}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_MIN_POSTS_EXPLAIN}</span></dt>
-            <dd><input type="number" name="downloadcenter_min_posts" id="downloadcenter_min_posts" value="{DOWNLOADCENTER_MIN_POSTS}" min="0"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_min_posts">{L_ACP_DOWNLOADCENTER_MIN_POSTS}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_MIN_POSTS_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="number" name="downloadcenter_min_posts" id="downloadcenter_min_posts" value="{DOWNLOADCENTER_MIN_POSTS}" min="0">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="downloadcenter_duplicate_window">{L_ACP_DOWNLOADCENTER_DUPLICATE_WINDOW}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_DUPLICATE_WINDOW_EXPLAIN}</span></dt>
-            <dd><input type="number" name="downloadcenter_duplicate_window" id="downloadcenter_duplicate_window" value="{DOWNLOADCENTER_DUPLICATE_WINDOW}" min="0"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_duplicate_window">{L_ACP_DOWNLOADCENTER_DUPLICATE_WINDOW}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_DUPLICATE_WINDOW_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="number" name="downloadcenter_duplicate_window" id="downloadcenter_duplicate_window" value="{DOWNLOADCENTER_DUPLICATE_WINDOW}" min="0">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="downloadcenter_public_per_page">{L_ACP_DOWNLOADCENTER_PUBLIC_PER_PAGE}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_PUBLIC_PER_PAGE_EXPLAIN}</span></dt>
-            <dd><input type="number" name="downloadcenter_public_per_page" id="downloadcenter_public_per_page" value="{DOWNLOADCENTER_PUBLIC_PER_PAGE}" min="1"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_public_per_page">{L_ACP_DOWNLOADCENTER_PUBLIC_PER_PAGE}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_PUBLIC_PER_PAGE_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="number" name="downloadcenter_public_per_page" id="downloadcenter_public_per_page" value="{DOWNLOADCENTER_PUBLIC_PER_PAGE}" min="1">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="downloadcenter_acp_per_page">{L_ACP_DOWNLOADCENTER_ACP_PER_PAGE}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_ACP_PER_PAGE_EXPLAIN}</span></dt>
-            <dd><input type="number" name="downloadcenter_acp_per_page" id="downloadcenter_acp_per_page" value="{DOWNLOADCENTER_ACP_PER_PAGE}" min="1"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_acp_per_page">{L_ACP_DOWNLOADCENTER_ACP_PER_PAGE}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_ACP_PER_PAGE_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="number" name="downloadcenter_acp_per_page" id="downloadcenter_acp_per_page" value="{DOWNLOADCENTER_ACP_PER_PAGE}" min="1">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="downloadcenter_logs_per_page">{L_ACP_DOWNLOADCENTER_LOGS_PER_PAGE}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_LOGS_PER_PAGE_EXPLAIN}</span></dt>
-            <dd><input type="number" name="downloadcenter_logs_per_page" id="downloadcenter_logs_per_page" value="{DOWNLOADCENTER_LOGS_PER_PAGE}" min="1"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_logs_per_page">{L_ACP_DOWNLOADCENTER_LOGS_PER_PAGE}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_LOGS_PER_PAGE_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="number" name="downloadcenter_logs_per_page" id="downloadcenter_logs_per_page" value="{DOWNLOADCENTER_LOGS_PER_PAGE}" min="1">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label>{L_ACP_DOWNLOADCENTER_USE_PHPBB_ATTACHMENTS}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_USE_PHPBB_ATTACHMENTS_EXPLAIN}</span></dt>
-            <dd>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><span class="dca-setting-label">{L_ACP_DOWNLOADCENTER_USE_PHPBB_ATTACHMENTS}</span><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_USE_PHPBB_ATTACHMENTS_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
                 <strong>{L_YES}</strong>
                 <input type="hidden" name="downloadcenter_use_phpbb_attachments" value="1">
-            </dd>
-        </dl>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label>{L_ACP_DOWNLOADCENTER_PUBLIC_STATS}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_PUBLIC_STATS_EXPLAIN}</span></dt>
-            <dd>
-                <label><input type="radio" class="radio" name="downloadcenter_show_public_stats" value="1"<!-- IF DOWNLOADCENTER_SHOW_PUBLIC_STATS --> checked="checked"<!-- ENDIF -->> {L_YES}</label>
-                <label><input type="radio" class="radio" name="downloadcenter_show_public_stats" value="0"<!-- IF not DOWNLOADCENTER_SHOW_PUBLIC_STATS --> checked="checked"<!-- ENDIF -->> {L_NO}</label>
-            </dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><span class="dca-setting-label" id="downloadcenter_show_public_stats_label">{L_ACP_DOWNLOADCENTER_PUBLIC_STATS}</span><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_PUBLIC_STATS_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <div class="dca-switch" role="radiogroup" aria-labelledby="downloadcenter_show_public_stats_label">
+                <input type="radio" id="downloadcenter_show_public_stats_1" name="downloadcenter_show_public_stats" value="1"<!-- IF DOWNLOADCENTER_SHOW_PUBLIC_STATS --> checked="checked"<!-- ENDIF -->><label for="downloadcenter_show_public_stats_1">{L_YES}</label>
+                <input type="radio" id="downloadcenter_show_public_stats_0" name="downloadcenter_show_public_stats" value="0"<!-- IF not DOWNLOADCENTER_SHOW_PUBLIC_STATS --> checked="checked"<!-- ENDIF -->><label for="downloadcenter_show_public_stats_0">{L_NO}</label>
+                </div>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label>{L_ACP_DOWNLOADCENTER_FEED_ENABLED}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_FEED_ENABLED_EXPLAIN}</span></dt>
-            <dd>
-                <label><input type="radio" class="radio" name="downloadcenter_feed_enabled" value="1"<!-- IF DOWNLOADCENTER_FEED_ENABLED --> checked="checked"<!-- ENDIF -->> {L_YES}</label>
-                <label><input type="radio" class="radio" name="downloadcenter_feed_enabled" value="0"<!-- IF not DOWNLOADCENTER_FEED_ENABLED --> checked="checked"<!-- ENDIF -->> {L_NO}</label>
-            </dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><span class="dca-setting-label" id="downloadcenter_feed_enabled_label">{L_ACP_DOWNLOADCENTER_FEED_ENABLED}</span><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_FEED_ENABLED_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <div class="dca-switch" role="radiogroup" aria-labelledby="downloadcenter_feed_enabled_label">
+                <input type="radio" id="downloadcenter_feed_enabled_1" name="downloadcenter_feed_enabled" value="1"<!-- IF DOWNLOADCENTER_FEED_ENABLED --> checked="checked"<!-- ENDIF -->><label for="downloadcenter_feed_enabled_1">{L_YES}</label>
+                <input type="radio" id="downloadcenter_feed_enabled_0" name="downloadcenter_feed_enabled" value="0"<!-- IF not DOWNLOADCENTER_FEED_ENABLED --> checked="checked"<!-- ENDIF -->><label for="downloadcenter_feed_enabled_0">{L_NO}</label>
+                </div>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="downloadcenter_rate_limit_count">{L_ACP_DOWNLOADCENTER_RATE_LIMIT_COUNT}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_RATE_LIMIT_COUNT_EXPLAIN}</span></dt>
-            <dd><input type="number" name="downloadcenter_rate_limit_count" id="downloadcenter_rate_limit_count" value="{DOWNLOADCENTER_RATE_LIMIT_COUNT}" min="0"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_rate_limit_count">{L_ACP_DOWNLOADCENTER_RATE_LIMIT_COUNT}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_RATE_LIMIT_COUNT_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="number" name="downloadcenter_rate_limit_count" id="downloadcenter_rate_limit_count" value="{DOWNLOADCENTER_RATE_LIMIT_COUNT}" min="0">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="downloadcenter_rate_limit_window">{L_ACP_DOWNLOADCENTER_RATE_LIMIT_WINDOW}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_RATE_LIMIT_WINDOW_EXPLAIN}</span></dt>
-            <dd><input type="number" name="downloadcenter_rate_limit_window" id="downloadcenter_rate_limit_window" value="{DOWNLOADCENTER_RATE_LIMIT_WINDOW}" min="10"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_rate_limit_window">{L_ACP_DOWNLOADCENTER_RATE_LIMIT_WINDOW}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_RATE_LIMIT_WINDOW_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="number" name="downloadcenter_rate_limit_window" id="downloadcenter_rate_limit_window" value="{DOWNLOADCENTER_RATE_LIMIT_WINDOW}" min="10">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label>{L_ACP_DOWNLOADCENTER_GUEST_CONFIRM}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_GUEST_CONFIRM_EXPLAIN}</span></dt>
-            <dd>
-                <label><input type="radio" class="radio" name="downloadcenter_guest_confirm" value="1"<!-- IF DOWNLOADCENTER_GUEST_CONFIRM --> checked="checked"<!-- ENDIF -->> {L_YES}</label>
-                <label><input type="radio" class="radio" name="downloadcenter_guest_confirm" value="0"<!-- IF not DOWNLOADCENTER_GUEST_CONFIRM --> checked="checked"<!-- ENDIF -->> {L_NO}</label>
-            </dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><span class="dca-setting-label" id="downloadcenter_guest_confirm_label">{L_ACP_DOWNLOADCENTER_GUEST_CONFIRM}</span><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_GUEST_CONFIRM_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <div class="dca-switch" role="radiogroup" aria-labelledby="downloadcenter_guest_confirm_label">
+                <input type="radio" id="downloadcenter_guest_confirm_1" name="downloadcenter_guest_confirm" value="1"<!-- IF DOWNLOADCENTER_GUEST_CONFIRM --> checked="checked"<!-- ENDIF -->><label for="downloadcenter_guest_confirm_1">{L_YES}</label>
+                <input type="radio" id="downloadcenter_guest_confirm_0" name="downloadcenter_guest_confirm" value="0"<!-- IF not DOWNLOADCENTER_GUEST_CONFIRM --> checked="checked"<!-- ENDIF -->><label for="downloadcenter_guest_confirm_0">{L_NO}</label>
+                </div>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="downloadcenter_bot_patterns">{L_ACP_DOWNLOADCENTER_BOT_PATTERNS}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_BOT_PATTERNS_EXPLAIN}</span></dt>
-            <dd><textarea name="downloadcenter_bot_patterns" id="downloadcenter_bot_patterns" rows="5" cols="40" spellcheck="false" placeholder="{L_ACP_DOWNLOADCENTER_BOT_PATTERNS_PLACEHOLDER}">{DOWNLOADCENTER_BOT_PATTERNS}</textarea></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><span class="dca-setting-label" id="downloadcenter_guest_confirm_attach_label">{L_ACP_DOWNLOADCENTER_GUEST_CONFIRM_ATTACH}</span><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_GUEST_CONFIRM_ATTACH_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <div class="dca-switch" role="radiogroup" aria-labelledby="downloadcenter_guest_confirm_attach_label">
+                <input type="radio" id="downloadcenter_guest_confirm_attach_1" name="downloadcenter_guest_confirm_attach" value="1"<!-- IF DOWNLOADCENTER_GUEST_CONFIRM_ATTACH --> checked="checked"<!-- ENDIF -->><label for="downloadcenter_guest_confirm_attach_1">{L_YES}</label>
+                <input type="radio" id="downloadcenter_guest_confirm_attach_0" name="downloadcenter_guest_confirm_attach" value="0"<!-- IF not DOWNLOADCENTER_GUEST_CONFIRM_ATTACH --> checked="checked"<!-- ENDIF -->><label for="downloadcenter_guest_confirm_attach_0">{L_NO}</label>
+                </div>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label>{L_ACP_DOWNLOADCENTER_UPLOAD_RULES_CURRENT}{L_COLON}</label></dt>
-            <dd><p class="downloadcenter-file-picker-help">{DOWNLOADCENTER_UPLOAD_RULES}</p></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_guest_burst_limit">{L_ACP_DOWNLOADCENTER_GUEST_BURST_LIMIT}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_GUEST_BURST_LIMIT_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="number" name="downloadcenter_guest_burst_limit" id="downloadcenter_guest_burst_limit" value="{DOWNLOADCENTER_GUEST_BURST_LIMIT}" min="0">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="downloadcenter_rules_topic_id">{L_ACP_DOWNLOADCENTER_RULES_TOPIC_ID}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_RULES_TOPIC_ID_EXPLAIN}</span></dt>
-            <dd>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_guest_burst_window">{L_ACP_DOWNLOADCENTER_GUEST_BURST_WINDOW}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_GUEST_BURST_WINDOW_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="number" name="downloadcenter_guest_burst_window" id="downloadcenter_guest_burst_window" value="{DOWNLOADCENTER_GUEST_BURST_WINDOW}" min="60">
+            </div>
+        </div>
+
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_bot_patterns">{L_ACP_DOWNLOADCENTER_BOT_PATTERNS}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_BOT_PATTERNS_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <textarea name="downloadcenter_bot_patterns" id="downloadcenter_bot_patterns" rows="5" cols="40" spellcheck="false" placeholder="{L_ACP_DOWNLOADCENTER_BOT_PATTERNS_PLACEHOLDER}">{DOWNLOADCENTER_BOT_PATTERNS}</textarea>
+            </div>
+        </div>
+
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><span class="dca-setting-label">{L_ACP_DOWNLOADCENTER_UPLOAD_RULES_CURRENT}</span></div>
+            <div class="dca-setting-control">
+                <p class="downloadcenter-file-picker-help">{DOWNLOADCENTER_UPLOAD_RULES}</p>
+            </div>
+        </div>
+
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_rules_topic_id">{L_ACP_DOWNLOADCENTER_RULES_TOPIC_ID}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_RULES_TOPIC_ID_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
                 <input type="text" name="downloadcenter_rules_topic_id" id="downloadcenter_rules_topic_id" value="{DOWNLOADCENTER_RULES_TOPIC_ID}" size="60" maxlength="255" placeholder="https://example.com/viewtopic.php?t=123">
                 <p class="downloadcenter-file-picker-help">{L_ACP_DOWNLOADCENTER_RULES_TOPIC_ID_HELP}</p>
-            </dd>
-        </dl>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="downloadcenter_support_forum_id">{L_ACP_DOWNLOADCENTER_SUPPORT_FORUM_ID}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_SUPPORT_FORUM_ID_EXPLAIN}</span></dt>
-            <dd>
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="downloadcenter_support_forum_id">{L_ACP_DOWNLOADCENTER_SUPPORT_FORUM_ID}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_SUPPORT_FORUM_ID_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
                 <select name="downloadcenter_support_forum_id" id="downloadcenter_support_forum_id">
                     <!-- BEGIN support_forums -->
                     <option value="{support_forums.FORUM_ID}"<!-- IF support_forums.SELECTED --> selected="selected"<!-- ENDIF -->>{support_forums.FORUM_NAME}</option>
                     <!-- END support_forums -->
                 </select>
                 <p class="downloadcenter-file-picker-help">{L_ACP_DOWNLOADCENTER_SUPPORT_FORUM_SELECTOR_EXPLAIN}</p>
-            </dd>
-        </dl>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="downloadcenter_notifications_enabled">{L_ACP_DOWNLOADCENTER_NOTIFICATIONS_ENABLED}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_NOTIFICATIONS_ENABLED_EXPLAIN}</span></dt>
-            <dd>
-                <label><input type="radio" class="radio" name="downloadcenter_notifications_enabled" value="1"<!-- IF DOWNLOADCENTER_NOTIFICATIONS_ENABLED --> checked="checked"<!-- ENDIF -->> {L_YES}</label>
-                <label><input type="radio" class="radio" name="downloadcenter_notifications_enabled" value="0"<!-- IF not DOWNLOADCENTER_NOTIFICATIONS_ENABLED --> checked="checked"<!-- ENDIF -->> {L_NO}</label>
-            </dd>
-        </dl>
-    </fieldset>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><span class="dca-setting-label" id="downloadcenter_notifications_enabled_label">{L_ACP_DOWNLOADCENTER_NOTIFICATIONS_ENABLED}</span><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_NOTIFICATIONS_ENABLED_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <div class="dca-switch" role="radiogroup" aria-labelledby="downloadcenter_notifications_enabled_label">
+                <input type="radio" id="downloadcenter_notifications_enabled_1" name="downloadcenter_notifications_enabled" value="1"<!-- IF DOWNLOADCENTER_NOTIFICATIONS_ENABLED --> checked="checked"<!-- ENDIF -->><label for="downloadcenter_notifications_enabled_1">{L_YES}</label>
+                <input type="radio" id="downloadcenter_notifications_enabled_0" name="downloadcenter_notifications_enabled" value="0"<!-- IF not DOWNLOADCENTER_NOTIFICATIONS_ENABLED --> checked="checked"<!-- ENDIF -->><label for="downloadcenter_notifications_enabled_0">{L_NO}</label>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <fieldset class="submit-buttons">
-        <input class="button1" type="submit" name="submit" value="{L_SUBMIT}">
+    <div class="dca-actions dca-sticky">
+        <button class="button1" type="submit" name="submit" value="1"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {L_SUBMIT}</button>
         {S_FORM_TOKEN}
-    </fieldset>
+    </div>
 </form>
 <!-- ENDIF -->
 
 <!-- IF S_MODE_CATEGORIES -->
-<div class="downloadcenter-acp-note">
-    <strong>{L_ACP_DOWNLOADCENTER_CATEGORIES_FLOW}</strong>
-    <p>{L_ACP_DOWNLOADCENTER_CATEGORIES_FLOW_EXPLAIN}</p>
-</div>
+<div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><div class="dca-alert-body"><strong>{L_ACP_DOWNLOADCENTER_CATEGORIES_FLOW}</strong>
+    <p>{L_ACP_DOWNLOADCENTER_CATEGORIES_FLOW_EXPLAIN}</p></div></div>
 <form id="acp_downloadcenter_category" method="post" action="{U_ACTION}">
-    <fieldset>
-        <legend><!-- IF EDIT_CATEGORY_ID -->{L_ACP_DOWNLOADCENTER_EDIT_CATEGORY}<!-- ELSE -->{L_ACP_DOWNLOADCENTER_ADD_CATEGORY}<!-- ENDIF --></legend>
+    <section class="dca-card">
+        <h3 class="dca-card-title"><!-- IF EDIT_CATEGORY_ID -->{L_ACP_DOWNLOADCENTER_EDIT_CATEGORY}<!-- ELSE -->{L_ACP_DOWNLOADCENTER_ADD_CATEGORY}<!-- ENDIF --></h3>
 
         <input type="hidden" name="category_id" value="{EDIT_CATEGORY_ID}">
 
-        <dl>
-            <dt><label for="category_name">{L_ACP_DOWNLOADCENTER_CATEGORY_NAME}{L_COLON}</label></dt>
-            <dd><input type="text" id="category_name" name="category_name" value="{EDIT_CATEGORY_NAME}" maxlength="255" size="45"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="category_name">{L_ACP_DOWNLOADCENTER_CATEGORY_NAME}</label></div>
+            <div class="dca-setting-control">
+                <input type="text" id="category_name" name="category_name" value="{EDIT_CATEGORY_NAME}" maxlength="255" size="45">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="category_desc">{L_ACP_DOWNLOADCENTER_CATEGORY_DESC}{L_COLON}</label></dt>
-            <dd><textarea id="category_desc" name="category_desc" rows="4" cols="60">{EDIT_CATEGORY_DESC}</textarea></dd>
-        </dl>
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="category_desc">{L_ACP_DOWNLOADCENTER_CATEGORY_DESC}</label></div>
+            <div class="dca-setting-control">
+                <textarea id="category_desc" name="category_desc" rows="4" cols="60">{EDIT_CATEGORY_DESC}</textarea>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="category_order">{L_ACP_DOWNLOADCENTER_CATEGORY_ORDER}{L_COLON}</label></dt>
-            <dd><input type="number" id="category_order" name="category_order" value="{EDIT_CATEGORY_ORDER}" min="0"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="category_order">{L_ACP_DOWNLOADCENTER_CATEGORY_ORDER}</label></div>
+            <div class="dca-setting-control">
+                <input type="number" id="category_order" name="category_order" value="{EDIT_CATEGORY_ORDER}" min="0">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label>{L_ACP_DOWNLOADCENTER_CATEGORY_ENABLED}{L_COLON}</label></dt>
-            <dd>
-                <label><input type="radio" class="radio" name="category_enabled" value="1"<!-- IF EDIT_CATEGORY_ENABLED --> checked="checked"<!-- ENDIF -->> {L_YES}</label>
-                <label><input type="radio" class="radio" name="category_enabled" value="0"<!-- IF not EDIT_CATEGORY_ENABLED --> checked="checked"<!-- ENDIF -->> {L_NO}</label>
-            </dd>
-        </dl>
-    </fieldset>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><span class="dca-setting-label" id="category_enabled_label">{L_ACP_DOWNLOADCENTER_CATEGORY_ENABLED}</span></div>
+            <div class="dca-setting-control">
+                <div class="dca-switch" role="radiogroup" aria-labelledby="category_enabled_label">
+                <input type="radio" id="category_enabled_1" name="category_enabled" value="1"<!-- IF EDIT_CATEGORY_ENABLED --> checked="checked"<!-- ENDIF -->><label for="category_enabled_1">{L_YES}</label>
+                <input type="radio" id="category_enabled_0" name="category_enabled" value="0"<!-- IF not EDIT_CATEGORY_ENABLED --> checked="checked"<!-- ENDIF -->><label for="category_enabled_0">{L_NO}</label>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <fieldset class="submit-buttons">
-        <input class="button1" type="submit" name="submit_category" value="{L_SUBMIT}">
+    <div class="dca-actions dca-sticky">
+        <button class="button1" type="submit" name="submit_category" value="1"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {L_SUBMIT}</button>
         {S_FORM_TOKEN}
-    </fieldset>
+    </div>
 </form>
 
-<table class="table1 zebra-table">
+<div class="dca-table"><table class="dca-grid-table">
     <thead>
         <tr>
             <th>{L_ACP_DOWNLOADCENTER_CATEGORY_NAME}</th>
@@ -649,16 +738,14 @@
         <tr><td colspan="5">{L_ACP_DOWNLOADCENTER_NO_CATEGORIES}</td></tr>
     <!-- END categories -->
     </tbody>
-</table>
+</table></div>
 <!-- ENDIF -->
 
 
 <!-- IF S_MODE_PENDING -->
-<div class="downloadcenter-acp-note">
-    <strong>{L_ACP_DOWNLOADCENTER_PENDING_FLOW}</strong>
-    <p>{L_ACP_DOWNLOADCENTER_PENDING_FLOW_EXPLAIN}</p>
-</div>
-<h2>{L_ACP_DOWNLOADCENTER_PENDING_ITEMS} <span class="downloadcenter-acp-badge">{PENDING_TOTAL_GLOBAL}</span></h2>
+<div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><div class="dca-alert-body"><strong>{L_ACP_DOWNLOADCENTER_PENDING_FLOW}</strong>
+    <p>{L_ACP_DOWNLOADCENTER_PENDING_FLOW_EXPLAIN}</p></div></div>
+
 <p>{L_ACP_DOWNLOADCENTER_PENDING_ITEMS_EXPLAIN}</p>
 
 <!-- IF .pending_items -->
@@ -728,14 +815,12 @@
 <!-- ENDIF -->
 
 <!-- IF S_MODE_ITEMS -->
-<div class="downloadcenter-acp-note">
-    <strong>{L_ACP_DOWNLOADCENTER_ITEMS_FLOW}</strong>
-    <p>{L_ACP_DOWNLOADCENTER_ITEMS_FLOW_EXPLAIN}</p>
-</div>
+<div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><div class="dca-alert-body"><strong>{L_ACP_DOWNLOADCENTER_ITEMS_FLOW}</strong>
+    <p>{L_ACP_DOWNLOADCENTER_ITEMS_FLOW_EXPLAIN}</p></div></div>
 <form id="acp_downloadcenter_item" method="post" action="{U_ACTION}" enctype="multipart/form-data">
-    <p class="downloadcenter-inline-note">{L_ACP_DOWNLOADCENTER_SAVE_ALL_EXPLAIN}</p>
-    <fieldset>
-        <legend><!-- IF EDIT_ITEM_ID -->{L_ACP_DOWNLOADCENTER_EDIT_ITEM}<!-- ELSE -->{L_ACP_DOWNLOADCENTER_ADD_ITEM}<!-- ENDIF --></legend>
+    <div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><p>{L_ACP_DOWNLOADCENTER_SAVE_ALL_EXPLAIN}</p></div>
+    <section class="dca-card">
+        <h3 class="dca-card-title"><!-- IF EDIT_ITEM_ID -->{L_ACP_DOWNLOADCENTER_EDIT_ITEM}<!-- ELSE -->{L_ACP_DOWNLOADCENTER_ADD_ITEM}<!-- ENDIF --></h3>
 
         <input type="hidden" name="item_id" value="{EDIT_ITEM_ID}">
 
@@ -761,36 +846,42 @@
         </div>
         <!-- ENDIF -->
 
-        <dl>
-            <dt><label for="item_name">{L_ACP_DOWNLOADCENTER_ITEM_NAME}{L_COLON}</label></dt>
-            <dd><input type="text" id="item_name" name="item_name" value="{EDIT_ITEM_NAME}" maxlength="255" size="60"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="item_name">{L_ACP_DOWNLOADCENTER_ITEM_NAME}</label></div>
+            <div class="dca-setting-control">
+                <input type="text" id="item_name" name="item_name" value="{EDIT_ITEM_NAME}" maxlength="255" size="60">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="category_id">{L_ACP_DOWNLOADCENTER_CATEGORY}{L_COLON}</label></dt>
-            <dd>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="category_id">{L_ACP_DOWNLOADCENTER_CATEGORY}</label></div>
+            <div class="dca-setting-control">
                 <select id="category_id" name="category_id">
                     <option value="0">{L_ACP_DOWNLOADCENTER_NO_CATEGORY}</option>
                     <!-- BEGIN category_options -->
                     <option value="{category_options.VALUE}"<!-- IF category_options.S_SELECTED --> selected="selected"<!-- ENDIF -->>{category_options.LABEL}</option>
                     <!-- END category_options -->
                 </select>
-            </dd>
-        </dl>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="item_short_desc">{L_ACP_DOWNLOADCENTER_ITEM_SHORT_DESC}{L_COLON}</label></dt>
-            <dd><!-- INCLUDE downloadcenter_acp_bbcode_toolbar.html --><textarea id="item_short_desc" name="item_short_desc" rows="3" cols="80" maxlength="500">{EDIT_ITEM_SHORT_DESC}</textarea></dd>
-        </dl>
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="item_short_desc">{L_ACP_DOWNLOADCENTER_ITEM_SHORT_DESC}</label></div>
+            <div class="dca-setting-control">
+                <!-- INCLUDE downloadcenter_acp_bbcode_toolbar.html --><textarea id="item_short_desc" name="item_short_desc" rows="3" cols="80" maxlength="500">{EDIT_ITEM_SHORT_DESC}</textarea>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="item_desc">{L_ACP_DOWNLOADCENTER_ITEM_DESC}{L_COLON}</label></dt>
-            <dd><!-- INCLUDE downloadcenter_acp_bbcode_toolbar.html --><textarea id="item_desc" name="item_desc" rows="7" cols="80">{EDIT_ITEM_DESC}</textarea></dd>
-        </dl>
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="item_desc">{L_ACP_DOWNLOADCENTER_ITEM_DESC}</label></div>
+            <div class="dca-setting-control">
+                <!-- INCLUDE downloadcenter_acp_bbcode_toolbar.html --><textarea id="item_desc" name="item_desc" rows="7" cols="80">{EDIT_ITEM_DESC}</textarea>
+            </div>
+        </div>
 
-        <dl id="downloadcenter-item-image">
-            <dt><label>{L_ACP_DOWNLOADCENTER_ITEM_IMAGE}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_ITEM_IMAGE_EXPLAIN}</span></dt>
-            <dd>
+        <div class="dca-setting dca-setting-stack" id="downloadcenter-item-image">
+            <div class="dca-setting-text"><span class="dca-setting-label">{L_ACP_DOWNLOADCENTER_ITEM_IMAGE}</span><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_ITEM_IMAGE_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
                 <input type="hidden" name="item_icon_current" value="{EDIT_ITEM_ICON_RAW}">
                 <div class="downloadcenter-item-image-box">
                     <div class="downloadcenter-item-image-preview">
@@ -821,8 +912,8 @@
                             <label for="item_image_upload">{L_ACP_DOWNLOADCENTER_ITEM_IMAGE_UPLOAD}{L_COLON}</label><br>
                             <input type="file" id="item_image_upload" name="item_image_upload" accept="image/*">
                             <p class="downloadcenter-file-picker-help">{L_ACP_DOWNLOADCENTER_ITEM_IMAGE_UPLOAD_EXPLAIN}</p>
-                            <!-- IF S_ITEM_IMAGE_UPLOADED --><p class="downloadcenter-success-note">{L_ACP_DOWNLOADCENTER_ITEM_IMAGE_UPLOADED}</p><!-- ENDIF -->
-                            <!-- IF S_ITEM_IMAGE_CLEARED --><p class="downloadcenter-success-note">{L_ACP_DOWNLOADCENTER_ITEM_IMAGE_CLEARED}</p><!-- ENDIF -->
+                            <!-- IF S_ITEM_IMAGE_UPLOADED --><div class="dca-alert dca-alert-ok"><i class="icon fa-check-circle fa-fw" aria-hidden="true"></i><p>{L_ACP_DOWNLOADCENTER_ITEM_IMAGE_UPLOADED}</p></div><!-- ENDIF -->
+                            <!-- IF S_ITEM_IMAGE_CLEARED --><div class="dca-alert dca-alert-ok"><i class="icon fa-check-circle fa-fw" aria-hidden="true"></i><p>{L_ACP_DOWNLOADCENTER_ITEM_IMAGE_CLEARED}</p></div><!-- ENDIF -->
                         </div>
 
                         <div>
@@ -835,7 +926,7 @@
                                     <!-- END item_image_options -->
                                 </select>
                             <!-- ELSE -->
-                                <p class="downloadcenter-empty-note">{L_ACP_DOWNLOADCENTER_NO_ITEM_IMAGE_FILES}</p>
+                                <div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><p>{L_ACP_DOWNLOADCENTER_NO_ITEM_IMAGE_FILES}</p></div>
                             <!-- ENDIF -->
                         </div>
 
@@ -849,112 +940,126 @@
                                     <!-- END item_icon_screenshots -->
                                 </select>
                             <!-- ELSE -->
-                                <p class="downloadcenter-empty-note">{L_ACP_DOWNLOADCENTER_ITEM_IMAGE_NO_SCREENSHOTS}</p>
+                                <div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><p>{L_ACP_DOWNLOADCENTER_ITEM_IMAGE_NO_SCREENSHOTS}</p></div>
                             <!-- ENDIF -->
                         </div>
                     </div>
                 </div>
-            </dd>
-        </dl>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="topic_id">{L_ACP_DOWNLOADCENTER_TOPIC_ID}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_TOPIC_ID_EXPLAIN}</span></dt>
-            <dd>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="topic_id">{L_ACP_DOWNLOADCENTER_TOPIC_ID}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_TOPIC_ID_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
                 <input type="number" id="topic_id" name="topic_id" value="{EDIT_TOPIC_ID}" min="0">
                 <!-- IF EDIT_TOPIC_ID --> <span>{L_ACP_DOWNLOADCENTER_TOPIC_ALREADY_LINKED}</span><!-- ENDIF -->
-            </dd>
-        </dl>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="create_support_topic">{L_ACP_DOWNLOADCENTER_CREATE_SUPPORT_TOPIC}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_CREATE_SUPPORT_TOPIC_EXPLAIN}</span></dt>
-            <dd>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="create_support_topic">{L_ACP_DOWNLOADCENTER_CREATE_SUPPORT_TOPIC}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_CREATE_SUPPORT_TOPIC_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
                 <!-- IF S_CAN_CREATE_SUPPORT_TOPIC -->
                     <label><input type="checkbox" id="create_support_topic" name="create_support_topic" value="1"> {L_YES}</label>
                 <!-- ELSE -->
                     <span>{L_ACP_DOWNLOADCENTER_CREATE_SUPPORT_TOPIC_UNAVAILABLE}</span>
                 <!-- ENDIF -->
-            </dd>
-        </dl>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label>{L_ACP_DOWNLOADCENTER_ITEM_ENABLED}{L_COLON}</label></dt>
-            <dd>
-                <label><input type="radio" class="radio" name="item_enabled" value="1"<!-- IF EDIT_ITEM_ENABLED --> checked="checked"<!-- ENDIF -->> {L_YES}</label>
-                <label><input type="radio" class="radio" name="item_enabled" value="0"<!-- IF not EDIT_ITEM_ENABLED --> checked="checked"<!-- ENDIF -->> {L_NO}</label>
-            </dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><span class="dca-setting-label" id="item_enabled_label">{L_ACP_DOWNLOADCENTER_ITEM_ENABLED}</span></div>
+            <div class="dca-setting-control">
+                <div class="dca-switch" role="radiogroup" aria-labelledby="item_enabled_label">
+                <input type="radio" id="item_enabled_1" name="item_enabled" value="1"<!-- IF EDIT_ITEM_ENABLED --> checked="checked"<!-- ENDIF -->><label for="item_enabled_1">{L_YES}</label>
+                <input type="radio" id="item_enabled_0" name="item_enabled" value="0"<!-- IF not EDIT_ITEM_ENABLED --> checked="checked"<!-- ENDIF -->><label for="item_enabled_0">{L_NO}</label>
+                </div>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label>{L_ACP_DOWNLOADCENTER_ITEM_APPROVED}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_ITEM_APPROVED_EXPLAIN}</span></dt>
-            <dd>
-                <label><input type="radio" class="radio" name="item_approved" value="1"<!-- IF EDIT_ITEM_APPROVED --> checked="checked"<!-- ENDIF -->> {L_YES}</label>
-                <label><input type="radio" class="radio" name="item_approved" value="0"<!-- IF not EDIT_ITEM_APPROVED --> checked="checked"<!-- ENDIF -->> {L_NO}</label>
-            </dd>
-        </dl>
-        <p class="submit-buttons downloadcenter-inline-submit">
-            <input class="button1" type="submit" name="submit_item" value="{L_ACP_DOWNLOADCENTER_SAVE_ALL}">
+        <div class="dca-setting">
+            <div class="dca-setting-text"><span class="dca-setting-label" id="item_approved_label">{L_ACP_DOWNLOADCENTER_ITEM_APPROVED}</span><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_ITEM_APPROVED_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <div class="dca-switch" role="radiogroup" aria-labelledby="item_approved_label">
+                <input type="radio" id="item_approved_1" name="item_approved" value="1"<!-- IF EDIT_ITEM_APPROVED --> checked="checked"<!-- ENDIF -->><label for="item_approved_1">{L_YES}</label>
+                <input type="radio" id="item_approved_0" name="item_approved" value="0"<!-- IF not EDIT_ITEM_APPROVED --> checked="checked"<!-- ENDIF -->><label for="item_approved_0">{L_NO}</label>
+                </div>
+            </div>
+        </div>
+        <p class="dca-actions downloadcenter-inline-submit">
+            <button class="button1" type="submit" name="submit_item" value="1"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_SAVE_ALL}</button>
         </p>
-    </fieldset>
+    </section>
 
-    <fieldset id="downloadcenter-version-data">
-        <legend><!-- IF S_EDITING_VERSION -->{L_ACP_DOWNLOADCENTER_EDIT_VERSION}<!-- ELSE -->{L_ACP_DOWNLOADCENTER_VERSION_DATA}<!-- ENDIF --></legend>
+    <section class="dca-card" id="downloadcenter-version-data">
+        <h3 class="dca-card-title"><!-- IF S_EDITING_VERSION -->{L_ACP_DOWNLOADCENTER_EDIT_VERSION}<!-- ELSE -->{L_ACP_DOWNLOADCENTER_VERSION_DATA}<!-- ENDIF --></h3>
         <p>{L_ACP_DOWNLOADCENTER_VERSION_DATA_EXPLAIN}</p>
         <p><strong>{L_ACP_DOWNLOADCENTER_VERSION_RULE}</strong></p>
 
 
         <!-- IF S_HAS_LATEST_VERSION -->
-        <dl>
-            <dt><label>{L_ACP_DOWNLOADCENTER_CURRENT_VERSION}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_CURRENT_VERSION_EXPLAIN}</span></dt>
-            <dd>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><span class="dca-setting-label">{L_ACP_DOWNLOADCENTER_CURRENT_VERSION}</span><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_CURRENT_VERSION_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
                 <strong>{EDIT_LATEST_VERSION}</strong>
                 <!-- IF EDIT_LATEST_PHPBB_VERSION --> &nbsp; <span>{EDIT_LATEST_PHPBB_VERSION}</span><!-- ENDIF -->
                 <!-- IF EDIT_LATEST_PHP_VERSION --> &nbsp; <span>{EDIT_LATEST_PHP_VERSION}</span><!-- ENDIF -->
                 <br>
                 <!-- IF EDIT_LATEST_DOWNLOAD_TYPE == 'external' -->{L_ACP_DOWNLOADCENTER_DOWNLOAD_EXTERNAL}: {EDIT_LATEST_DOWNLOAD_URL}<!-- ELSE -->{L_ACP_DOWNLOADCENTER_DOWNLOAD_LOCAL}: {EDIT_LATEST_DOWNLOAD_FILE}<!-- ENDIF -->
-            </dd>
-        </dl>
+            </div>
+        </div>
         <!-- ENDIF -->
 
-        <dl>
-            <dt><label for="version_number">{L_ACP_DOWNLOADCENTER_VERSION_NUMBER}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_VERSION_NUMBER_EXPLAIN}</span></dt>
-            <dd><input type="hidden" name="edit_version_id" value="{EDIT_VERSION_ID}">
-                <input type="text" id="version_number" name="version_number" value="{EDIT_VERSION_NUMBER_VALUE}" maxlength="64" size="20"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="version_number">{L_ACP_DOWNLOADCENTER_VERSION_NUMBER}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_VERSION_NUMBER_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="hidden" name="edit_version_id" value="{EDIT_VERSION_ID}">
+                <input type="text" id="version_number" name="version_number" value="{EDIT_VERSION_NUMBER_VALUE}" maxlength="64" size="20">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="phpbb_version">{L_ACP_DOWNLOADCENTER_PHPBB_VERSION}{L_COLON}</label></dt>
-            <dd><input type="text" id="phpbb_version" name="phpbb_version" value="{EDIT_VERSION_PHPBB_VERSION}" maxlength="255" size="40"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="phpbb_version">{L_ACP_DOWNLOADCENTER_PHPBB_VERSION}</label></div>
+            <div class="dca-setting-control">
+                <input type="text" id="phpbb_version" name="phpbb_version" value="{EDIT_VERSION_PHPBB_VERSION}" maxlength="255" size="40">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="php_version">{L_ACP_DOWNLOADCENTER_PHP_VERSION}{L_COLON}</label></dt>
-            <dd><input type="text" id="php_version" name="php_version" value="{EDIT_VERSION_PHP_VERSION}" maxlength="255" size="40"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="php_version">{L_ACP_DOWNLOADCENTER_PHP_VERSION}</label></div>
+            <div class="dca-setting-control">
+                <input type="text" id="php_version" name="php_version" value="{EDIT_VERSION_PHP_VERSION}" maxlength="255" size="40">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="download_type">{L_ACP_DOWNLOADCENTER_DOWNLOAD_TYPE}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_DOWNLOAD_TYPE_EXPLAIN}</span></dt>
-            <dd>
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="download_type">{L_ACP_DOWNLOADCENTER_DOWNLOAD_TYPE}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_DOWNLOAD_TYPE_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
                 <select id="download_type" name="download_type">
                     <option value="external"<!-- IF S_EDIT_VERSION_EXTERNAL --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_DOWNLOAD_EXTERNAL}</option>
                     <option value="local"<!-- IF S_EDIT_VERSION_LOCAL --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_DOWNLOAD_LOCAL}</option>
                 </select>
                 <p class="downloadcenter-file-picker-help">{L_ACP_DOWNLOADCENTER_DOWNLOAD_TYPE_BEHAVIOR}</p>
-            </dd>
-        </dl>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="download_url">{L_ACP_DOWNLOADCENTER_DOWNLOAD_URL}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_DOWNLOAD_URL_EXPLAIN}</span></dt>
-            <dd><input type="url" id="download_url" name="download_url" value="{EDIT_VERSION_DOWNLOAD_URL}" size="80" placeholder="https://"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="download_url">{L_ACP_DOWNLOADCENTER_DOWNLOAD_URL}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_DOWNLOAD_URL_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="url" id="download_url" name="download_url" value="{EDIT_VERSION_DOWNLOAD_URL}" size="80" placeholder="https://">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="download_upload">{L_ACP_DOWNLOADCENTER_UPLOAD_FILE}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_UPLOAD_FILE_EXPLAIN}</span></dt>
-            <dd><input type="file" id="download_upload" name="download_upload"><p class="downloadcenter-file-size-preview" data-downloadcenter-file-size-preview>{L_ACP_DOWNLOADCENTER_FILE_SIZE_AUTOMATIC}</p><p class="downloadcenter-file-picker-help">{DOWNLOADCENTER_UPLOAD_RULES}</p></dd>
-        </dl>
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="download_upload">{L_ACP_DOWNLOADCENTER_UPLOAD_FILE}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_UPLOAD_FILE_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="file" id="download_upload" name="download_upload"><p class="downloadcenter-file-size-preview" data-downloadcenter-file-size-preview>{L_ACP_DOWNLOADCENTER_FILE_SIZE_AUTOMATIC}</p><p class="downloadcenter-file-picker-help">{DOWNLOADCENTER_UPLOAD_RULES}</p>
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="download_existing_file">{L_ACP_DOWNLOADCENTER_EXISTING_FILE}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_EXISTING_FILE_EXPLAIN}</span></dt>
-            <dd>
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="download_existing_file">{L_ACP_DOWNLOADCENTER_EXISTING_FILE}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_EXISTING_FILE_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
                 <!-- IF S_HAS_LOCAL_FILES -->
                 <input type="search" class="downloadcenter-file-filter" data-downloadcenter-file-filter data-target="download_existing_file" placeholder="{L_ACP_DOWNLOADCENTER_FILTER_EXISTING_FILES}">
                 <select id="download_existing_file" name="download_existing_file" class="downloadcenter-file-picker">
@@ -965,42 +1070,44 @@
                 </select>
                 <p class="downloadcenter-file-picker-help">{L_ACP_DOWNLOADCENTER_EXISTING_FILE_HELP}</p>
                 <!-- ELSE -->
-                <p class="downloadcenter-empty-note">{L_ACP_DOWNLOADCENTER_NO_EXISTING_FILES}</p>
+                <div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><p>{L_ACP_DOWNLOADCENTER_NO_EXISTING_FILES}</p></div>
                 <!-- ENDIF -->
-            </dd>
-        </dl>
+            </div>
+        </div>
 
         <!-- IF S_HAS_LATEST_VERSION -->
-        <dl>
-            <dt><label for="latest_version_changelog">{L_ACP_DOWNLOADCENTER_CURRENT_CHANGELOG}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_CURRENT_CHANGELOG_EXPLAIN}</span></dt>
-            <dd>
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="latest_version_changelog">{L_ACP_DOWNLOADCENTER_CURRENT_CHANGELOG}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_CURRENT_CHANGELOG_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
                 <input type="hidden" name="latest_version_id" value="{EDIT_LATEST_VERSION_ID}">
                 <!-- INCLUDE downloadcenter_acp_bbcode_toolbar.html -->
                 <textarea id="latest_version_changelog" name="latest_version_changelog" rows="6" cols="80">{EDIT_LATEST_CHANGELOG}</textarea>
                 <p class="downloadcenter-file-picker-help">{L_ACP_DOWNLOADCENTER_CURRENT_CHANGELOG_EDIT_EXPLAIN}</p>
-            </dd>
-        </dl>
+            </div>
+        </div>
         <!-- ENDIF -->
 
-        <dl>
-            <dt><label for="version_changelog">{L_ACP_DOWNLOADCENTER_CHANGELOG}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_NEW_CHANGELOG_EXPLAIN}</span></dt>
-            <dd><!-- INCLUDE downloadcenter_acp_bbcode_toolbar.html --><textarea id="version_changelog" name="version_changelog" rows="5" cols="80">{EDIT_VERSION_CHANGELOG}</textarea></dd>
-        </dl>
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="version_changelog">{L_ACP_DOWNLOADCENTER_CHANGELOG}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_NEW_CHANGELOG_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <!-- INCLUDE downloadcenter_acp_bbcode_toolbar.html --><textarea id="version_changelog" name="version_changelog" rows="5" cols="80">{EDIT_VERSION_CHANGELOG}</textarea>
+            </div>
+        </div>
 
         <!-- IF S_EDITING_VERSION -->
-        <p class="submit-buttons downloadcenter-inline-submit">
+        <p class="dca-actions downloadcenter-inline-submit">
             <a class="button2" href="{U_CANCEL_VERSION_EDIT}">{L_CANCEL}</a>
         </p>
         <!-- ENDIF -->
-    </fieldset>
+    </section>
 
     <!-- IF EDIT_ITEM_ID -->
-    <fieldset>
-        <legend>{L_ACP_DOWNLOADCENTER_VERSION_HISTORY}</legend>
+    <section class="dca-card">
+        <h3 class="dca-card-title">{L_ACP_DOWNLOADCENTER_VERSION_HISTORY}</h3>
         <p>{L_ACP_DOWNLOADCENTER_VERSION_HISTORY_EXPLAIN}</p>
         <p>{L_ACP_DOWNLOADCENTER_VERSION_HISTORY_NOTE}</p>
 
-        <table class="table1 zebra-table">
+        <div class="dca-table"><table class="dca-grid-table">
             <thead>
                 <tr>
                     <th>{L_ACP_DOWNLOADCENTER_VERSION_NUMBER}</th>
@@ -1059,35 +1166,41 @@
                 <tr><td colspan="9">{L_ACP_DOWNLOADCENTER_NO_VERSIONS}</td></tr>
             <!-- END version_history -->
             </tbody>
-        </table>
-    </fieldset>
+        </table></div>
+    </section>
     <!-- ENDIF -->
 
-    <fieldset id="downloadcenter-screenshots">
-        <legend>{L_ACP_DOWNLOADCENTER_SCREENSHOTS}</legend>
+    <section class="dca-card" id="downloadcenter-screenshots">
+        <h3 class="dca-card-title">{L_ACP_DOWNLOADCENTER_SCREENSHOTS}</h3>
         <p>{L_ACP_DOWNLOADCENTER_SCREENSHOTS_EXPLAIN}</p>
-        <p class="downloadcenter-inline-note">{L_ACP_DOWNLOADCENTER_SCREENSHOTS_INLINE_EXPLAIN}</p>
+        <div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><p>{L_ACP_DOWNLOADCENTER_SCREENSHOTS_INLINE_EXPLAIN}</p></div>
         <!-- IF S_SCREENSHOT_ADDED -->
-            <p class="downloadcenter-success-note">{L_ACP_DOWNLOADCENTER_SCREENSHOT_ADDED_INLINE}</p>
+            <div class="dca-alert dca-alert-ok"><i class="icon fa-check-circle fa-fw" aria-hidden="true"></i><p>{L_ACP_DOWNLOADCENTER_SCREENSHOT_ADDED_INLINE}</p></div>
         <!-- ENDIF -->
         <!-- IF S_SCREENSHOT_DELETED -->
-            <p class="downloadcenter-success-note">{L_ACP_DOWNLOADCENTER_SCREENSHOT_DELETED_INLINE}</p>
+            <div class="dca-alert dca-alert-ok"><i class="icon fa-check-circle fa-fw" aria-hidden="true"></i><p>{L_ACP_DOWNLOADCENTER_SCREENSHOT_DELETED_INLINE}</p></div>
         <!-- ENDIF -->
 
-        <dl>
-            <dt><label for="screenshot_upload">{L_ACP_DOWNLOADCENTER_SCREENSHOT_UPLOAD}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_SCREENSHOT_UPLOAD_EXPLAIN}</span></dt>
-            <dd><input type="file" id="screenshot_upload" name="screenshot_upload" accept="image/png,image/jpeg,image/gif,image/webp"></dd>
-        </dl>
+        <div class="dca-setting dca-setting-stack">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="screenshot_upload">{L_ACP_DOWNLOADCENTER_SCREENSHOT_UPLOAD}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_SCREENSHOT_UPLOAD_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="file" id="screenshot_upload" name="screenshot_upload" accept="image/png,image/jpeg,image/gif,image/webp">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="screenshot_caption">{L_ACP_DOWNLOADCENTER_SCREENSHOT_CAPTION}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_SCREENSHOT_CAPTION_EXPLAIN}</span></dt>
-            <dd><input type="text" id="screenshot_caption" name="screenshot_caption" value="" maxlength="255" size="80"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="screenshot_caption">{L_ACP_DOWNLOADCENTER_SCREENSHOT_CAPTION}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_SCREENSHOT_CAPTION_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="text" id="screenshot_caption" name="screenshot_caption" value="" maxlength="255" size="80">
+            </div>
+        </div>
 
-        <dl>
-            <dt><label for="screenshot_order">{L_ACP_DOWNLOADCENTER_SCREENSHOT_ORDER}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_SCREENSHOT_ORDER_EXPLAIN}</span></dt>
-            <dd><input type="number" id="screenshot_order" name="screenshot_order" value="0" min="0" step="1"></dd>
-        </dl>
+        <div class="dca-setting">
+            <div class="dca-setting-text"><label class="dca-setting-label" for="screenshot_order">{L_ACP_DOWNLOADCENTER_SCREENSHOT_ORDER}</label><span class="dca-setting-explain">{L_ACP_DOWNLOADCENTER_SCREENSHOT_ORDER_EXPLAIN}</span></div>
+            <div class="dca-setting-control">
+                <input type="number" id="screenshot_order" name="screenshot_order" value="0" min="0" step="1">
+            </div>
+        </div>
 
         <!-- IF .screenshots -->
         <div class="downloadcenter-screenshots-grid">
@@ -1103,18 +1216,18 @@
             <!-- END screenshots -->
         </div>
         <!-- ELSE -->
-            <p class="downloadcenter-empty-note">{L_ACP_DOWNLOADCENTER_NO_SCREENSHOTS}</p>
+            <div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><p>{L_ACP_DOWNLOADCENTER_NO_SCREENSHOTS}</p></div>
         <!-- ENDIF -->
-    </fieldset>
+    </section>
 
-    <p class="submit-buttons downloadcenter-save-all">
-        <input class="button1" type="submit" name="submit_item" value="{L_ACP_DOWNLOADCENTER_SAVE_ALL}">
+    <p class="dca-actions dca-sticky downloadcenter-save-all">
+        <button class="button1" type="submit" name="submit_item" value="1"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_SAVE_ALL}</button>
     </p>
 
     <div style="display:none">{S_FORM_TOKEN}</div>
 </form>
 
-<table class="table1 zebra-table">
+<div class="dca-table"><table class="dca-grid-table">
     <thead>
         <tr>
             <th>{L_ACP_DOWNLOADCENTER_ITEM_NAME}</th>
@@ -1154,30 +1267,26 @@
         <tr><td colspan="10">{L_ACP_DOWNLOADCENTER_NO_ITEMS}</td></tr>
     <!-- END items -->
     </tbody>
-</table>
+</table></div>
 <!-- IF ITEMS_PAGINATION --><div class="pagination">{ITEMS_PAGE_NUMBER} &bull; {ITEMS_PAGINATION}</div><!-- ENDIF -->
 <!-- ENDIF -->
 
 
 <!-- IF S_MODE_FILES -->
-<div class="downloadcenter-acp-note">
-    <strong>{L_ACP_DOWNLOADCENTER_FILES_FLOW}</strong>
-    <p>{L_ACP_DOWNLOADCENTER_FILES_FLOW_EXPLAIN}</p>
-</div>
+<div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><div class="dca-alert-body"><strong>{L_ACP_DOWNLOADCENTER_FILES_FLOW}</strong>
+    <p>{L_ACP_DOWNLOADCENTER_FILES_FLOW_EXPLAIN}</p></div></div>
 
-<div class="downloadcenter-file-stats">
-    <div class="downloadcenter-file-stat"><strong>{FILE_LIBRARY_TOTAL}</strong><span>{L_ACP_DOWNLOADCENTER_FILES_TOTAL}</span></div>
-    <div class="downloadcenter-file-stat"><strong>{FILE_LIBRARY_USED_TOTAL}</strong><span>{L_ACP_DOWNLOADCENTER_FILES_USED}</span></div>
-    <div class="downloadcenter-file-stat"><strong>{FILE_LIBRARY_ORPHAN_TOTAL}</strong><span>{L_ACP_DOWNLOADCENTER_FILES_ORPHAN}</span></div>
-    <div class="downloadcenter-file-stat"><strong>{FILE_LIBRARY_TOTAL_SIZE}</strong><span>{L_ACP_DOWNLOADCENTER_FILES_TOTAL_SIZE}</span></div>
+<div class="dca-stats downloadcenter-file-stats">
+    <div class="dca-stat downloadcenter-file-stat"><strong>{FILE_LIBRARY_TOTAL}</strong><span>{L_ACP_DOWNLOADCENTER_FILES_TOTAL}</span></div>
+    <div class="dca-stat downloadcenter-file-stat"><strong>{FILE_LIBRARY_USED_TOTAL}</strong><span>{L_ACP_DOWNLOADCENTER_FILES_USED}</span></div>
+    <div class="dca-stat downloadcenter-file-stat"><strong>{FILE_LIBRARY_ORPHAN_TOTAL}</strong><span>{L_ACP_DOWNLOADCENTER_FILES_ORPHAN}</span></div>
+    <div class="dca-stat downloadcenter-file-stat"><strong>{FILE_LIBRARY_TOTAL_SIZE}</strong><span>{L_ACP_DOWNLOADCENTER_FILES_TOTAL_SIZE}</span></div>
 </div>
 
 <!-- IF S_HAS_ORPHAN_FILES -->
-<div class="downloadcenter-acp-warning">
-    <strong>{L_ACP_DOWNLOADCENTER_FILES_ORPHAN_WARNING}</strong>
+<div class="dca-alert dca-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><div class="dca-alert-body"><strong>{L_ACP_DOWNLOADCENTER_FILES_ORPHAN_WARNING}</strong>
     <p>{L_ACP_DOWNLOADCENTER_FILES_ORPHAN_WARNING_EXPLAIN}</p>
-    <p><a class="button2" href="{U_DELETE_ORPHAN_FILES}">{L_ACP_DOWNLOADCENTER_DELETE_ORPHAN_FILES}</a></p>
-</div>
+    <p><a class="button2" href="{U_DELETE_ORPHAN_FILES}">{L_ACP_DOWNLOADCENTER_DELETE_ORPHAN_FILES}</a></p></div></div>
 <!-- ENDIF -->
 
 <form class="downloadcenter-file-search" method="get" action="{U_FILES}">
@@ -1191,7 +1300,7 @@
     <a class="button2" href="{U_FILES_CLEAR}">{L_RESET}</a>
 </form>
 
-<table class="table1 zebra-table">
+<div class="dca-table"><table class="dca-grid-table">
     <thead>
         <tr>
             <th>{L_ACP_DOWNLOADCENTER_FILE_DISPLAY_NAME}</th>
@@ -1232,7 +1341,7 @@
         <tr><td colspan="7">{L_ACP_DOWNLOADCENTER_FILES_EMPTY}</td></tr>
     <!-- END file_library -->
     </tbody>
-</table>
+</table></div>
 
 <!-- IF FILE_LIBRARY_PAGINATION -->
 <div class="pagination">{FILE_LIBRARY_PAGINATION}</div>
@@ -1240,23 +1349,20 @@
 <!-- ENDIF -->
 
 <!-- IF S_MODE_LOGS -->
-<div class="downloadcenter-acp-note">
-    <strong>{L_ACP_DOWNLOADCENTER_LOGS_FLOW}</strong>
-    <p>{L_ACP_DOWNLOADCENTER_LOGS_FLOW_EXPLAIN}</p>
-</div>
-<h2>{L_ACP_DOWNLOADCENTER_LOGS}</h2>
-<p>{L_ACP_DOWNLOADCENTER_LOGS_EXPLAIN}</p>
+<div class="dca-alert dca-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><div class="dca-alert-body"><strong>{L_ACP_DOWNLOADCENTER_LOGS_FLOW}</strong>
+    <p>{L_ACP_DOWNLOADCENTER_LOGS_FLOW_EXPLAIN}</p></div></div>
+<p class="dca-lead">{L_ACP_DOWNLOADCENTER_LOGS_EXPLAIN}</p>
 
-<div class="downloadcenter-logs-kpis">
-    <div class="downloadcenter-logs-kpi">
+<div class="dca-stats downloadcenter-logs-kpis">
+    <div class="dca-stat downloadcenter-logs-kpi">
         <strong>{LOGS_TOTAL_MATCHING}</strong>
         <span>{L_ACP_DOWNLOADCENTER_LOGS_TOTAL_MATCHING}</span>
     </div>
-    <div class="downloadcenter-logs-kpi">
+    <div class="dca-stat downloadcenter-logs-kpi">
         <strong>{LOGS_TODAY}</strong>
         <span>{L_ACP_DOWNLOADCENTER_LOGS_TODAY}</span>
     </div>
-    <div class="downloadcenter-logs-kpi">
+    <div class="dca-stat downloadcenter-logs-kpi">
         <strong>{LOGS_INTEGRITY_TOTAL}</strong>
         <span>{L_ACP_DOWNLOADCENTER_LOGS_INTEGRITY_TOTAL}</span>
     </div>
@@ -1273,6 +1379,17 @@
 </div>
 <!-- ENDIF -->
 
+<!-- IF S_LOG_ORIGIN_SUMMARY -->
+<div class="downloadcenter-logs-summary">
+    <strong>{L_ACP_DOWNLOADCENTER_ORIGIN_SUMMARY}</strong>
+    <ul class="downloadcenter-logs-chips">
+    <!-- BEGIN log_origin_stats -->
+        <li><a class="downloadcenter-logs-chip<!-- IF log_origin_stats.S_ACTIVE --> active<!-- ENDIF -->" href="{log_origin_stats.U_FILTER}"<!-- IF log_origin_stats.S_ACTIVE --> aria-current="true"<!-- ENDIF -->>{log_origin_stats.HOST}: {log_origin_stats.TOTAL}</a></li>
+    <!-- END log_origin_stats -->
+    </ul>
+</div>
+<!-- ENDIF -->
+
 <!-- IF .log_action_stats -->
 <div class="downloadcenter-logs-summary">
     <strong>{L_ACP_DOWNLOADCENTER_LOGS_ACTION_SUMMARY}</strong>
@@ -1285,74 +1402,68 @@
 <!-- ENDIF -->
 
 <form id="acp_downloadcenter_logs_filter" class="downloadcenter-logs-filter" method="post" action="{U_ACTION}">
-    <fieldset>
-        <legend>{L_ACP_DOWNLOADCENTER_LOG_FILTERS}</legend>
-        <dl>
-            <dt><label for="log_action">{L_ACP_DOWNLOADCENTER_LOG_ACTION}{L_COLON}</label></dt>
-            <dd>
+    <section class="dca-card">
+        <h3 class="dca-card-title">{L_ACP_DOWNLOADCENTER_LOG_FILTERS}</h3>
+        <div class="dca-form-grid">
+            <div class="dca-field"><label for="log_action">{L_ACP_DOWNLOADCENTER_LOG_ACTION}</label>
                 <select id="log_action" name="log_action">
                     <option value="">{L_ACP_DOWNLOADCENTER_LOG_ALL_ACTIONS}</option>
                     <!-- BEGIN log_actions -->
                     <option value="{log_actions.VALUE}"<!-- IF log_actions.S_SELECTED --> selected="selected"<!-- ENDIF -->>{log_actions.LABEL}</option>
                     <!-- END log_actions -->
                 </select>
-            </dd>
-        </dl>
-        <dl>
-            <dt><label for="log_source">{L_ACP_DOWNLOADCENTER_SOURCE_FILTER}{L_COLON}</label><br><span>{L_ACP_DOWNLOADCENTER_SOURCE_FILTER_EXPLAIN}</span></dt>
-            <dd>
+            </div>
+        <div class="dca-field"><label for="log_source">{L_ACP_DOWNLOADCENTER_SOURCE_FILTER}</label>
                 <select id="log_source" name="log_source">
                     <option value="">{L_ACP_DOWNLOADCENTER_SOURCE_ALL}</option>
                     <option value="human"<!-- IF LOG_SOURCE_FILTER == 'human' --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_SOURCE_HUMAN_PLURAL}</option>
+                    <option value="suspect"<!-- IF LOG_SOURCE_FILTER == 'suspect' --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_SOURCE_SUSPECT_PLURAL}</option>
                     <option value="bot"<!-- IF LOG_SOURCE_FILTER == 'bot' --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_SOURCE_BOT_PLURAL}</option>
                     <option value="unknown"<!-- IF LOG_SOURCE_FILTER == 'unknown' --> selected="selected"<!-- ENDIF -->>{L_ACP_DOWNLOADCENTER_SOURCE_UNKNOWN_PLURAL}</option>
-                </select>
-            </dd>
-        </dl>
-        <dl>
-            <dt><label for="log_user">{L_ACP_DOWNLOADCENTER_LOG_USER}{L_COLON}</label></dt>
-            <dd><input type="text" id="log_user" name="log_user" value="{LOG_USER_FILTER}" size="30"></dd>
-        </dl>
-        <dl>
-            <dt><label for="log_user_id">{L_ACP_DOWNLOADCENTER_LOG_USER_ID}{L_COLON}</label></dt>
-            <dd><input type="number" id="log_user_id" name="log_user_id" value="<!-- IF LOG_USER_ID_FILTER -->{LOG_USER_ID_FILTER}<!-- ENDIF -->" min="1"></dd>
-        </dl>
-        <dl>
-            <dt><label for="log_ip">{L_ACP_DOWNLOADCENTER_LOG_IP_FILTER}{L_COLON}</label></dt>
-            <dd>
+                </select><small>{L_ACP_DOWNLOADCENTER_SOURCE_FILTER_EXPLAIN}</small>
+            </div>
+        <div class="dca-field"><label for="log_user">{L_ACP_DOWNLOADCENTER_LOG_USER}</label>
+                <input type="text" id="log_user" name="log_user" value="{LOG_USER_FILTER}" size="30">
+            </div>
+        <div class="dca-field"><label for="log_user_id">{L_ACP_DOWNLOADCENTER_LOG_USER_ID}</label>
+                <input type="number" id="log_user_id" name="log_user_id" value="<!-- IF LOG_USER_ID_FILTER -->{LOG_USER_ID_FILTER}<!-- ENDIF -->" min="1">
+            </div>
+        <div class="dca-field"><label for="log_ip">{L_ACP_DOWNLOADCENTER_LOG_IP_FILTER}</label>
                 <input type="text" id="log_ip" name="log_ip" value="{LOG_IP_FILTER}" maxlength="45" spellcheck="false"<!-- IF S_LOG_IP_INVALID --> aria-invalid="true" aria-describedby="log-ip-error"<!-- ENDIF -->>
                 <!-- IF S_LOG_IP_INVALID --><p id="log-ip-error" class="error">{L_ACP_DOWNLOADCENTER_LOG_IP_INVALID}</p><!-- ENDIF -->
-            </dd>
-        </dl>
-        <dl>
-            <dt><label for="log_item_id">{L_ACP_DOWNLOADCENTER_LOG_ITEM_ID}{L_COLON}</label></dt>
-            <dd><input type="number" id="log_item_id" name="log_item_id" value="{LOG_ITEM_ID_FILTER}" min="0"></dd>
-        </dl>
-        <dl>
-            <dt><label for="log_version_id">{L_ACP_DOWNLOADCENTER_LOG_VERSION_ID}{L_COLON}</label></dt>
-            <dd><input type="number" id="log_version_id" name="log_version_id" value="{LOG_VERSION_ID_FILTER}" min="0"></dd>
-        </dl>
-        <dl>
-            <dt><label for="log_message">{L_ACP_DOWNLOADCENTER_LOG_MESSAGE_CONTAINS}{L_COLON}</label></dt>
-            <dd><input type="text" id="log_message" name="log_message" value="{LOG_MESSAGE_FILTER}" size="40"></dd>
-        </dl>
-        <dl>
-            <dt><label for="log_date_from">{L_ACP_DOWNLOADCENTER_LOG_DATE_FROM}{L_COLON}</label></dt>
-            <dd><input type="date" id="log_date_from" name="log_date_from" value="{LOG_DATE_FROM_FILTER}"></dd>
-        </dl>
-        <dl>
-            <dt><label for="log_date_to">{L_ACP_DOWNLOADCENTER_LOG_DATE_TO}{L_COLON}</label></dt>
-            <dd><input type="date" id="log_date_to" name="log_date_to" value="{LOG_DATE_TO_FILTER}"></dd>
-        </dl>
-    </fieldset>
-    <fieldset class="submit-buttons">
-        <input type="submit" class="button1" value="{L_SEARCH}">
+            </div>
+        <div class="dca-field"><label for="log_item_id">{L_ACP_DOWNLOADCENTER_LOG_ITEM_ID}</label>
+                <input type="number" id="log_item_id" name="log_item_id" value="{LOG_ITEM_ID_FILTER}" min="0">
+            </div>
+        <div class="dca-field"><label for="log_version_id">{L_ACP_DOWNLOADCENTER_LOG_VERSION_ID}</label>
+                <input type="number" id="log_version_id" name="log_version_id" value="{LOG_VERSION_ID_FILTER}" min="0">
+            </div>
+        <div class="dca-field"><label for="log_message">{L_ACP_DOWNLOADCENTER_LOG_MESSAGE_CONTAINS}</label>
+                <input type="text" id="log_message" name="log_message" value="{LOG_MESSAGE_FILTER}" size="40">
+            </div>
+        <div class="dca-field"><label for="log_date_from">{L_ACP_DOWNLOADCENTER_LOG_DATE_FROM}</label>
+                <input type="date" id="log_date_from" name="log_date_from" value="{LOG_DATE_FROM_FILTER}">
+            </div>
+        <div class="dca-field"><label for="log_date_to">{L_ACP_DOWNLOADCENTER_LOG_DATE_TO}</label>
+                <input type="date" id="log_date_to" name="log_date_to" value="{LOG_DATE_TO_FILTER}">
+            </div>
+            <!-- IF S_LOG_ORIGIN -->
+            <div class="dca-field"><label for="log_origin">{L_ACP_DOWNLOADCENTER_LOG_ORIGIN}</label>
+                <input type="text" id="log_origin" name="log_origin" value="{LOG_ORIGIN_FILTER}" maxlength="200" placeholder="example.com" autocomplete="off" spellcheck="false"><small>{L_ACP_DOWNLOADCENTER_LOG_ORIGIN_EXPLAIN}</small>
+            </div>
+            <!-- ENDIF -->
+        </div>
+    </section>
+    <div class="dca-actions dca-filter-actions">
+        <button type="submit" class="button1"><i class="icon fa-search fa-fw" aria-hidden="true"></i> {L_SEARCH}</button>
         <a class="button2" href="{U_LOGS}">{L_RESET}</a>
-        <a class="button2" href="{U_CLEAR_LOGS}">{L_ACP_DOWNLOADCENTER_CLEAR_LOGS}</a>
-    </fieldset>
+        <span class="dca-spacer"></span>
+        <a class="button2" href="{U_EXPORT_CSV}" title="{L_ACP_DOWNLOADCENTER_EXPORT_CSV_EXPLAIN}"><i class="icon fa-download fa-fw" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_EXPORT_CSV}</a>
+        <a class="button2 dca-btn-danger" href="{U_CLEAR_LOGS}"><i class="icon fa-trash fa-fw" aria-hidden="true"></i> {L_ACP_DOWNLOADCENTER_CLEAR_LOGS}</a>
+    </div>
 </form>
 
-<table class="table1 zebra-table">
+<div class="dca-table"><table class="dca-grid-table">
     <thead>
         <tr>
             <th>{L_ACP_DOWNLOADCENTER_LOG_TIME}</th>
@@ -1371,6 +1482,7 @@
                 <!-- IF logs.S_SHOW_SOURCE -->
                 <br><a class="downloadcenter-source-badge {logs.SOURCE}" href="{logs.U_SOURCE_LOGS}">{logs.SOURCE_LABEL}</a>
                 <!-- IF logs.USER_AGENT --><span class="downloadcenter-log-user-agent">{logs.USER_AGENT}</span><!-- ENDIF -->
+                <!-- IF logs.ORIGIN --><span class="dca-log-origin" title="{logs.ORIGIN}">{L_ACP_DOWNLOADCENTER_LOG_ORIGIN}{L_COLON} <a href="{logs.U_ORIGIN_LOGS}">{logs.ORIGIN_HOST}</a></span><!-- ENDIF -->
                 <!-- ENDIF -->
             </td>
             <td><strong>{logs.ACTION_LABEL}</strong><br><span class="downloadcenter-log-action-code">{logs.ACTION}</span></td>
@@ -1396,79 +1508,14 @@
         <tr><td colspan="6">{L_ACP_DOWNLOADCENTER_NO_LOGS}</td></tr>
     <!-- END logs -->
     </tbody>
-</table>
+</table></div>
 <!-- IF LOGS_PAGINATION --><div class="pagination">{LOGS_PAGE_NUMBER} &bull; {LOGS_PAGINATION}</div><!-- ENDIF -->
+<!-- IF S_LOGS_EXPORT_TRUNCATED --><p class="dca-muted">{L_ACP_DOWNLOADCENTER_EXPORT_CSV_LIMIT}</p><!-- ENDIF -->
 <!-- ENDIF -->
 
-<script>
-(function () {
-    function insertAtCursor(textarea, before, after) {
-        if (!textarea) { return; }
-        var start = textarea.selectionStart || 0;
-        var end = textarea.selectionEnd || 0;
-        var value = textarea.value;
-        var selected = value.substring(start, end);
-        textarea.value = value.substring(0, start) + before + selected + after + value.substring(end);
-        textarea.focus();
-        var cursor = start + before.length + selected.length + after.length;
-        if (textarea.setSelectionRange) { textarea.setSelectionRange(cursor, cursor); }
-    }
-    document.addEventListener('click', function (event) {
-        var button = event.target.closest ? event.target.closest('[data-downloadcenter-bbcode-toolbar] button[data-bbcode]') : null;
-        if (!button) { return; }
-        event.preventDefault();
-        var toolbar = button.closest('[data-downloadcenter-bbcode-toolbar]');
-        var textarea = toolbar ? toolbar.parentNode.querySelector('textarea') : null;
-        var tag = button.getAttribute('data-bbcode');
-        var map = {
-            b: ['[b]', '[/b]'],
-            i: ['[i]', '[/i]'],
-            u: ['[u]', '[/u]'],
-            s: ['[s]', '[/s]'],
-            quote: ['[quote]', '[/quote]'],
-            code: ['[code]', '[/code]'],
-            url: ['[url]', '[/url]'],
-            list: ['[list]\n[*]', '\n[/list]']
-        };
-        if (map[tag]) { insertAtCursor(textarea, map[tag][0], map[tag][1]); }
-    });
-    document.addEventListener('change', function (event) {
-        var select = event.target && event.target.matches && event.target.matches('[data-bbcode-size]') ? event.target : null;
-        if (!select || !select.value) { return; }
-        var toolbar = select.closest('[data-downloadcenter-bbcode-toolbar]');
-        var textarea = toolbar ? toolbar.parentNode.querySelector('textarea') : null;
-        insertAtCursor(textarea, '[size=' + select.value + ']', '[/size]');
-        select.value = '';
-    });
-    document.addEventListener('change', function (event) {
-        var color = event.target && event.target.matches && event.target.matches('[data-bbcode-color]') ? event.target : null;
-        if (!color || !color.value) { return; }
-        var toolbar = color.closest('[data-downloadcenter-bbcode-toolbar]');
-        var textarea = toolbar ? toolbar.parentNode.querySelector('textarea') : null;
-        insertAtCursor(textarea, '[color=' + color.value + ']', '[/color]');
-    });
-    document.addEventListener('change', function (event) {
-        var target = event.target;
-        if (!target || (target.id !== 'download_existing_file' && target.id !== 'download_upload')) { return; }
-        var hasFile = target.id === 'download_upload' ? target.files && target.files.length : target.value;
-        var type = document.getElementById('download_type');
-        if (hasFile && type) { type.value = 'local'; }
-    });
-    document.addEventListener('input', function (event) {
-        var input = event.target && event.target.matches && event.target.matches('[data-downloadcenter-file-filter]') ? event.target : null;
-        if (!input) { return; }
-        var select = document.getElementById(input.getAttribute('data-target'));
-        if (!select) { return; }
-        var query = input.value.toLowerCase();
-        Array.prototype.forEach.call(select.options, function (option, index) {
-            if (index === 0) { option.hidden = false; return; }
-            var haystack = (option.getAttribute('data-search') || option.textContent || '').toLowerCase();
-            option.hidden = query && haystack.indexOf(query) === -1;
-        });
-    });
-
-}());
-</script>
-
 </div>
+</main>
+</div>
+</div>
+
 <!-- INCLUDE overall_footer.html -->

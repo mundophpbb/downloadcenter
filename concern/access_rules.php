@@ -39,6 +39,25 @@ trait access_rules
 			&& ($min_posts <= 0 || (int) $this->user->data['user_posts'] >= $min_posts);
 	}
 
+	/**
+	 * True when the visitor is a guest who cannot download now but could after
+	 * logging in. Download buttons then open the login prompt instead of being locked.
+	 */
+	protected function guest_login_unlocks_download()
+	{
+		if ((int) $this->user->data['user_id'] !== ANONYMOUS || $this->can_download())
+		{
+			return false;
+		}
+
+		if ($this->use_acl_permissions())
+		{
+			return true;
+		}
+
+		return $this->effective_access_mode('mundophpbb_downloadcenter_download_access', 'registered', true) === 'registered';
+	}
+
 	protected function effective_access_mode($config_key, $default, $respect_view_access = true)
 	{
 		$mode = isset($this->config[$config_key]) ? (string) $this->config[$config_key] : $default;

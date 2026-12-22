@@ -27,9 +27,13 @@ trait logs
 		$message_filter = htmlspecialchars_decode(trim($request->variable('log_message', '', true)), ENT_QUOTES);
 		$date_from_filter = htmlspecialchars_decode(trim($request->variable('log_date_from', '', true)), ENT_QUOTES);
 		$date_to_filter = htmlspecialchars_decode(trim($request->variable('log_date_to', '', true)), ENT_QUOTES);
-		$source_values = ['human' => \mundophpbb\downloadcenter\service\bot_detector::SOURCE_HUMAN, 'bot' => \mundophpbb\downloadcenter\service\bot_detector::SOURCE_BOT, 'unknown' => \mundophpbb\downloadcenter\service\bot_detector::SOURCE_UNKNOWN];
+		$source_values = ['human' => \mundophpbb\downloadcenter\service\bot_detector::SOURCE_HUMAN, 'suspect' => \mundophpbb\downloadcenter\service\bot_detector::SOURCE_SUSPECT, 'bot' => \mundophpbb\downloadcenter\service\bot_detector::SOURCE_BOT, 'unknown' => \mundophpbb\downloadcenter\service\bot_detector::SOURCE_UNKNOWN];
 		$source_filter = $request->variable('log_source', '');
 		$source_filter = isset($source_values[$source_filter]) ? $source_filter : '';
+		global $config;
+		// The origin column exists from 1.3.21 on; files may be replaced before the migration runs.
+		$origin_supported = \mundophpbb\downloadcenter\service\origin::supported($config);
+		$origin_filter = $origin_supported ? strtolower(htmlspecialchars_decode(trim($request->variable('log_origin', '', true)), ENT_QUOTES)) : '';
 		$filters = [
 			'log_action' => $action_filter,
 			'log_user' => $user_filter,
@@ -41,6 +45,7 @@ trait logs
 			'log_date_from' => $date_from_filter,
 			'log_date_to' => $date_to_filter,
 			'log_source' => $source_filter,
+			'log_origin' => $origin_filter,
 		];
 		$clear = $request->variable('clear', 0);
 
@@ -97,6 +102,11 @@ trait logs
 			$where[] = "log_action = 'download'";
 			$where[] = 'log_source = ' . (int) $source_values[$source_filter];
 		}
+		if ($origin_filter !== '')
+		{
+			// Typing a host finds every page of that site.
+			$where[] = 'log_origin ' . $db->sql_like_expression($origin_filter . $db->get_any_char());
+		}
 		if ($date_from_filter !== '' && preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $date_from_filter))
 		{
 			$from_time = strtotime($date_from_filter . ' 00:00:00');
@@ -114,11 +124,21 @@ trait logs
 			}
 		}
 
-		global $config;
+		$sql_where = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+
+		if ($request->variable('export', '') === 'csv')
+		{
+			if (!check_link_hash($request->variable('hash', ''), 'downloadcenter_logs_export'))
+			{
+				trigger_error($user->lang('FORM_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
+			}
+
+			$this->export_logs_csv($db, $user, $logs_table, $sql_where, $source_values, $origin_supported);
+		}
+
 		$start = max(0, $request->variable('start', 0));
 		$per_page = isset($config['mundophpbb_downloadcenter_logs_per_page']) ? max(1, (int) $config['mundophpbb_downloadcenter_logs_per_page']) : 50;
 
-		$sql_where = $where ? ' WHERE ' . implode(' AND ', $where) : '';
 		$sql = 'SELECT COUNT(*) AS total FROM ' . $logs_table . $sql_where;
 		$result = $db->sql_query($sql);
 		$total_logs = (int) $db->sql_fetchfield('total');
@@ -141,7 +161,7 @@ trait logs
 			return strpos($condition, 'log_source = ') !== 0 && $condition !== "log_action = 'download'";
 		}));
 		$source_where[] = "log_action = 'download'";
-		$source_counts = ['human' => 0, 'bot' => 0, 'unknown' => 0];
+		$source_counts = ['human' => 0, 'suspect' => 0, 'bot' => 0, 'unknown' => 0];
 		$sql = 'SELECT log_source, COUNT(*) AS total
 			FROM ' . $logs_table . '
 			WHERE ' . implode(' AND ', $source_where) . '
@@ -172,6 +192,42 @@ trait logs
 			]);
 		}
 
+		// Sites the matching downloads came from, grouped by host.
+		$origin_download_total = 0;
+		if ($origin_supported && ($action_filter === '' || $action_filter === 'download'))
+		{
+			$origin_where = array_values(array_filter($where, function ($condition) {
+				return $condition !== "log_action = 'download'";
+			}));
+			$origin_where[] = "log_action = 'download'";
+			$origin_where[] = "log_origin <> ''";
+			$hosts = [];
+			$sql = 'SELECT log_origin, COUNT(*) AS total
+				FROM ' . $logs_table . '
+				WHERE ' . implode(' AND ', $origin_where) . '
+				GROUP BY log_origin
+				ORDER BY total DESC';
+			$result = $db->sql_query_limit($sql, 500);
+			while ($row = $db->sql_fetchrow($result))
+			{
+				$host = \mundophpbb\downloadcenter\service\origin::host($row['log_origin']);
+				$hosts[$host] = (isset($hosts[$host]) ? $hosts[$host] : 0) + (int) $row['total'];
+			}
+			$db->sql_freeresult($result);
+			arsort($hosts);
+			$origin_download_total = array_sum($hosts);
+
+			foreach (array_slice($hosts, 0, 8, true) as $host => $total)
+			{
+				$template->assign_block_vars('log_origin_stats', [
+					'HOST' => utf8_htmlspecialchars($host),
+					'TOTAL' => $total,
+					'S_ACTIVE' => $origin_filter === $host,
+					'U_FILTER' => $this->pagination_url($this->u_action, ['log_origin' => $host, 'log_action' => 'download'] + $filters),
+				]);
+			}
+		}
+
 		$sql = 'SELECT log_action, COUNT(*) AS total
 			FROM ' . $logs_table . $sql_where . '
 			GROUP BY log_action
@@ -200,6 +256,8 @@ trait logs
 			$ip = filter_var($row['user_ip'], FILTER_VALIDATE_IP) ?: '';
 			$is_download = $row['log_action'] === 'download';
 			$source_key = array_search((int) $row['log_source'], $source_values, true) ?: 'human';
+			$origin = ($is_download && isset($row['log_origin'])) ? (string) $row['log_origin'] : '';
+			$origin_host = \mundophpbb\downloadcenter\service\origin::host($origin);
 
 			$template->assign_block_vars('logs', [
 				'LOG_ID' => (int) $row['log_id'],
@@ -216,6 +274,9 @@ trait logs
 				'SOURCE' => $source_key,
 				'SOURCE_LABEL' => $user->lang('ACP_DOWNLOADCENTER_SOURCE_' . strtoupper($source_key)),
 				'USER_AGENT' => utf8_htmlspecialchars(htmlspecialchars_decode((string) $row['user_agent'], ENT_QUOTES)),
+				'ORIGIN' => utf8_htmlspecialchars($origin),
+				'ORIGIN_HOST' => utf8_htmlspecialchars($origin_host),
+				'U_ORIGIN_LOGS' => $origin_host !== '' ? $this->pagination_url($this->u_action, ['log_origin' => $origin_host, 'log_action' => 'download'] + $filters) : '',
 				'U_SOURCE_LOGS' => $is_download ? $this->pagination_url($this->u_action, ['log_source' => $source_key, 'log_action' => 'download'] + $filters) : '',
 				'U_IP_LOGS' => $ip !== '' ? $this->pagination_url($this->u_action, ['log_ip' => $ip] + $filters) : '',
 				'U_USER_LOGS' => $user_id > 0 ? $this->pagination_url($this->u_action, ['log_user_id' => $user_id, 'log_user' => ''] + $filters) : '',
@@ -233,7 +294,7 @@ trait logs
 			'version_created', 'version_updated', 'version_set_current', 'version_changelog_updated', 'version_deleted', 'version_file_deleted',
 			'screenshot_created', 'screenshot_updated', 'screenshot_deleted',
 			'library_file_deleted', 'orphan_files_deleted',
-			'support_topic_created', 'support_topic_updated',
+			'support_topic_created', 'support_topic_updated', 'announcement_url_updated',
 			'public_submission', 'author_edit', 'download', 'diagnostics_rebuild',
 			'integrity_fix_current_version', 'integrity_clean_mixed_target', 'integrity_rebuild_download_counters',
 			'integrity_delete_orphan_download', 'integrity_delete_orphan_screenshot', 'integrity_delete_orphan_version',
@@ -263,6 +324,12 @@ trait logs
 			'LOG_DATE_FROM_FILTER' => utf8_htmlspecialchars($date_from_filter),
 			'LOG_DATE_TO_FILTER' => utf8_htmlspecialchars($date_to_filter),
 			'LOG_SOURCE_FILTER' => $source_filter,
+			'LOG_ORIGIN_FILTER' => utf8_htmlspecialchars($origin_filter),
+			'S_LOG_ORIGIN' => $origin_supported,
+			'S_LOG_ORIGIN_SUMMARY' => $origin_download_total > 0,
+			'U_EXPORT_CSV' => $this->pagination_url($this->u_action, $filters) . '&amp;export=csv&amp;hash=' . generate_link_hash('downloadcenter_logs_export'),
+			'LOGS_EXPORT_LIMIT' => self::$logs_export_limit,
+			'S_LOGS_EXPORT_TRUNCATED' => $total_logs > self::$logs_export_limit,
 			'S_LOG_SOURCE_SUMMARY' => $show_source_summary,
 			'LOG_SOURCE_DOWNLOAD_TOTAL' => $source_download_total,
 			'LOGS_TOTAL_MATCHING' => $total_logs,
@@ -274,6 +341,86 @@ trait logs
 			'LOGS_PAGE_NUMBER' => $this->make_page_number($total_logs, $per_page, $start),
 			'S_LOGS_HAS_PAGINATION' => $total_logs > $per_page,
 		]);
+	}
+
+	/** Most rows written to one CSV file. */
+	protected static $logs_export_limit = 20000;
+
+	/**
+	 * Sends the log entries that match the current filters as a CSV file.
+	 * The newest entries come first; the file is limited to $logs_export_limit rows.
+	 */
+	protected function export_logs_csv($db, $user, $logs_table, $sql_where, array $source_values, $origin_supported)
+	{
+		// Excel in Portuguese (and most of Europe) expects ";" between columns.
+		$delimiter = $user->lang('ACP_DOWNLOADCENTER_CSV_DELIMITER');
+		$delimiter = ($delimiter === ';' || $delimiter === ',') ? $delimiter : ',';
+
+		$columns = ['DATE', 'USER', 'USER_ID', 'IP', 'ACTION', 'ACTION_LABEL', 'ITEM_ID', 'VERSION_ID', 'SOURCE', 'ORIGIN', 'USER_AGENT', 'MESSAGE'];
+		$header = [];
+		foreach ($columns as $column)
+		{
+			$header[] = htmlspecialchars_decode($user->lang('ACP_DOWNLOADCENTER_CSV_' . $column), ENT_QUOTES);
+		}
+
+		$lines = [$this->csv_line($header, $delimiter)];
+
+		$sql = 'SELECT * FROM ' . $logs_table . $sql_where . ' ORDER BY log_time DESC, log_id DESC';
+		$result = $db->sql_query_limit($sql, self::$logs_export_limit);
+		while ($row = $db->sql_fetchrow($result))
+		{
+			$is_download = $row['log_action'] === 'download';
+			$source_key = array_search((int) $row['log_source'], $source_values, true) ?: 'human';
+
+			$lines[] = $this->csv_line([
+				gmdate('Y-m-d H:i:s', (int) $row['log_time']),
+				htmlspecialchars_decode((string) $row['username'], ENT_QUOTES),
+				(int) $row['user_id'],
+				filter_var($row['user_ip'], FILTER_VALIDATE_IP) ?: '',
+				(string) $row['log_action'],
+				htmlspecialchars_decode($user->lang('ACP_DOWNLOADCENTER_LOG_ACTION_' . strtoupper($row['log_action'])), ENT_QUOTES),
+				(int) $row['item_id'] ?: '',
+				(int) $row['version_id'] ?: '',
+				$is_download ? htmlspecialchars_decode($user->lang('ACP_DOWNLOADCENTER_SOURCE_' . strtoupper($source_key)), ENT_QUOTES) : '',
+				($is_download && $origin_supported && isset($row['log_origin'])) ? (string) $row['log_origin'] : '',
+				htmlspecialchars_decode((string) $row['user_agent'], ENT_QUOTES),
+				htmlspecialchars_decode((string) $row['log_message'], ENT_QUOTES),
+			], $delimiter);
+		}
+		$db->sql_freeresult($result);
+
+		// The byte order mark makes Excel read the file as UTF-8.
+		$response = new \Symfony\Component\HttpFoundation\Response("\xEF\xBB\xBF" . implode("\r\n", $lines) . "\r\n");
+		$response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
+		$response->headers->set('Content-Disposition', 'attachment; filename="downloadcenter-logs-' . gmdate('Ymd-His') . '.csv"');
+		$response->headers->set('Cache-Control', 'no-store, private');
+		$response->headers->set('X-Content-Type-Options', 'nosniff');
+		$response->send();
+
+		garbage_collection();
+		exit_handler();
+	}
+
+	/**
+	 * One CSV line. Values that a spreadsheet would run as a formula are
+	 * prefixed with an apostrophe.
+	 */
+	protected function csv_line(array $values, $delimiter)
+	{
+		$cells = [];
+		foreach ($values as $value)
+		{
+			$value = str_replace(["\r\n", "\r", "\n"], ' ', (string) $value);
+
+			if ($value !== '' && strpos("=+-@\t", $value[0]) !== false && !is_numeric($value))
+			{
+				$value = "'" . $value;
+			}
+
+			$cells[] = '"' . str_replace('"', '""', $value) . '"';
+		}
+
+		return implode($delimiter, $cells);
 	}
 
 	protected function add_log($db, $user, $action, $message, $item_id = 0, $version_id = 0)

@@ -23,8 +23,16 @@ class download_controller
 	protected $template;
 	protected $request;
 
-	/** Seconds a confirmed guest download link stays valid (long enough to resume a download). */
-	const GUEST_TOKEN_TTL = 1800;
+	/** Whether the guest behind this download solved the CAPTCHA */
+	protected $guest_checked = false;
+
+	/** Seconds a confirmed guest download link stays valid. */
+	const GUEST_TOKEN_TTL = 600;
+
+	/** Result of checking a guest token: wrong or expired, confirmed by a click, confirmed by the CAPTCHA. */
+	const TOKEN_INVALID = 0;
+	const TOKEN_CLICKED = 1;
+	const TOKEN_CHECKED = 2;
 
 	/** Form key shared by the download buttons and the confirmation page. */
 	const GUEST_FORM_KEY = 'mundophpbb_downloadcenter_download';
@@ -49,6 +57,11 @@ class download_controller
 		if (empty($this->config['mundophpbb_downloadcenter_enabled']))
 		{
 			trigger_error($this->user->lang('DOWNLOADCENTER_DISABLED'));
+		}
+
+		if ($this->guest_login_unlocks_download())
+		{
+			login_box($this->login_redirect_for_version($version_id), $this->user->lang('DOWNLOADCENTER_LOGIN_REQUIRED_DOWNLOAD'));
 		}
 
 		if (!$this->can_download())
@@ -227,6 +240,30 @@ class download_controller
 	}
 
 	/**
+	 * After logging in the member lands on the item page (not on the file itself,
+	 * which would leave the browser on the login page while the download starts).
+	 */
+	protected function login_redirect_for_version($version_id)
+	{
+		$sql = 'SELECT i.item_id
+			FROM ' . $this->table('downloadcenter_versions') . ' v
+			INNER JOIN ' . $this->table('downloadcenter_items') . ' i ON i.item_id = v.item_id
+			INNER JOIN ' . $this->table('downloadcenter_categories') . ' c ON c.category_id = i.category_id
+			WHERE v.version_id = ' . (int) $version_id . '
+				AND v.version_enabled = 1
+				AND i.item_enabled = 1
+				AND i.item_approved = 1
+				AND c.category_enabled = 1';
+		$result = $this->db->sql_query($sql);
+		$item_id = (int) $this->db->sql_fetchfield('item_id');
+		$this->db->sql_freeresult($result);
+
+		return ($item_id > 0)
+			? $this->helper->route('mundophpbb_downloadcenter_item', ['item_id' => $item_id], false)
+			: $this->helper->route('mundophpbb_downloadcenter_index', [], false);
+	}
+
+	/**
 	 * Guest confirmation: a visitor only receives a file after a real click.
 	 *
 	 * The download buttons send a POST with a phpBB form token; a valid POST is
@@ -246,20 +283,120 @@ class download_controller
 		}
 
 		$version_id = (int) $row['version_id'];
-		$token = (string) $this->request->variable('dct', '', false, \phpbb\request\request_interface::GET);
 
-		if ($token !== '' && $this->is_valid_guest_token($version_id, $token))
+		return $this->guest_gate(
+			'v' . $version_id,
+			$row,
+			$this->helper->route('mundophpbb_downloadcenter_download', ['version_id' => $version_id]),
+			function ($token) use ($version_id)
+			{
+				return $this->helper->route('mundophpbb_downloadcenter_download', ['version_id' => $version_id, 'dct' => $token], false);
+			}
+		);
+	}
+
+	/**
+	 * The same confirmation for the phpBB attachment link (download/file.php) of a
+	 * Download Center file, which delivers the file without passing through the catalog.
+	 * Forum permissions were already checked by phpBB at this point.
+	 *
+	 * @param int $attach_id
+	 * @return \Symfony\Component\HttpFoundation\Response|null Null when the download may proceed
+	 */
+	public function guest_attachment_confirmation($attach_id)
+	{
+		$attach_id = (int) $attach_id;
+		if (!$this->guest_confirmation_required() || !$this->attachment_confirmation_enabled())
 		{
 			return null;
 		}
 
-		$posted = $this->request->is_set_post('dc_confirm');
-		if ($posted && check_form_key(self::GUEST_FORM_KEY))
+		$sql = 'SELECT v.version_number, i.item_id, i.item_name, i.item_enabled, i.item_approved, c.category_enabled
+			FROM ' . $this->table('downloadcenter_versions') . ' v
+			INNER JOIN ' . $this->table('downloadcenter_items') . ' i ON i.item_id = v.item_id
+			LEFT JOIN ' . $this->table('downloadcenter_categories') . " c ON c.category_id = i.category_id
+			WHERE v.download_type = 'local'
+				AND v.download_file = 'attach:" . (int) $attach_id . "'
+			ORDER BY v.version_enabled DESC, v.version_id DESC";
+		$result = $this->db->sql_query_limit($sql, 1);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		if (!$row)
 		{
-			$response = new RedirectResponse($this->helper->route('mundophpbb_downloadcenter_download', [
-				'version_id' => $version_id,
-				'dct'        => $this->guest_token($version_id),
-			], false), 303);
+			return null;
+		}
+
+		$this->user->add_lang_ext('mundophpbb/downloadcenter', 'common');
+		// Without the host name, so that the visitor stays on the address (www or not) that has the session cookie.
+		$file_url = substr(generate_board_url(), strlen(generate_board_url(true))) . '/download/file.' . $this->php_ext;
+
+		return $this->guest_gate(
+			'a' . $attach_id,
+			$row,
+			append_sid($file_url, 'id=' . $attach_id),
+			function ($token) use ($file_url, $attach_id)
+			{
+				return append_sid($file_url, 'id=' . $attach_id . '&dct=' . $token, false);
+			}
+		);
+	}
+
+	/**
+	 * Decides whether a guest gets the file, the signed link or the confirmation page.
+	 *
+	 * When guests as a whole download too much in a short time, the page also asks
+	 * for the board's own anti-spam check (CAPTCHA). Nobody is blocked, and it works
+	 * against bots that change IP address on every download.
+	 *
+	 * @param string   $file_key   What the token is valid for: "v" + version or "a" + attachment
+	 * @param array    $row        Item name, version number and item id for the page
+	 * @param string   $action     Address the confirmation form posts to (HTML-escaped)
+	 * @param callable $signed_url Returns the download address for a token
+	 * @return \Symfony\Component\HttpFoundation\Response|null
+	 */
+	protected function guest_gate($file_key, array $row, $action, callable $signed_url)
+	{
+		$activity = $this->guest_activity();
+		$limit = $this->guest_burst_limit();
+		$check_required = $limit > 0 && $activity['downloads'] >= $limit;
+
+		$token = (string) $this->request->variable('dct', '', false, \phpbb\request\request_interface::GET);
+		$token_state = $token !== '' ? $this->check_guest_token($file_key, $token) : self::TOKEN_INVALID;
+
+		// A link signed before the rush does not skip the check.
+		if ($token_state === self::TOKEN_CHECKED || ($token_state === self::TOKEN_CLICKED && !$check_required))
+		{
+			$this->guest_checked = $token_state === self::TOKEN_CHECKED;
+
+			return null;
+		}
+
+		$posted = $this->request->is_set_post('dc_confirm');
+		$valid_post = $posted && check_form_key(self::GUEST_FORM_KEY);
+		$captcha = $check_required ? $this->guest_captcha() : null;
+		$captcha_error = '';
+		$passed = $valid_post;
+
+		if ($captcha !== null)
+		{
+			$passed = false;
+			if ($valid_post && $this->request->is_set_post('dc_check'))
+			{
+				$captcha_error = $captcha->validate();
+				$captcha_error = is_string($captcha_error) ? $captcha_error : '';
+				$passed = $captcha_error === '' && $captcha->is_solved() !== false;
+			}
+		}
+
+		if ($passed)
+		{
+			if ($captcha !== null)
+			{
+				$captcha->reset();
+			}
+
+			$response = new RedirectResponse($signed_url($this->guest_token($file_key, $captcha !== null)), 303);
 			$this->apply_no_store_headers($response);
 
 			return $response;
@@ -267,22 +404,65 @@ class download_controller
 
 		$this->config->increment('mundophpbb_downloadcenter_guest_confirm_shown', 1, false);
 
+		if ($captcha !== null)
+		{
+			$this->template->assign_vars([
+				'S_DOWNLOADCENTER_CHECK'            => true,
+				'DOWNLOADCENTER_CHECK_ERROR'        => $captcha_error,
+				'DOWNLOADCENTER_CAPTCHA_TEMPLATE'   => $captcha->get_template(),
+			]);
+			// Replaces the text about posting messages that some CAPTCHAs show.
+			$this->template->assign_vars([
+				'L_CONFIRM_EXPLAIN' => $this->user->lang('DOWNLOADCENTER_CHECK_HINT'),
+				'CONFIRM_EXPLAIN'   => $this->user->lang('DOWNLOADCENTER_CHECK_HINT'),
+			]);
+		}
+
+		$item_public = !isset($row['category_enabled']) || (!empty($row['item_enabled']) && !empty($row['item_approved']) && !empty($row['category_enabled']) && $this->can_view());
+
 		add_form_key(self::GUEST_FORM_KEY);
 		$this->template->assign_vars([
 			'DOWNLOADCENTER_CONFIRM_ITEM'    => $row['item_name'],
 			'DOWNLOADCENTER_CONFIRM_VERSION' => $row['version_number'],
 			'S_DOWNLOADCENTER_NOINDEX'       => true,
-			'S_DOWNLOADCENTER_CONFIRM_EXPIRED' => ($posted || $token !== ''),
-			'U_DOWNLOADCENTER_CONFIRM_ACTION' => $this->helper->route('mundophpbb_downloadcenter_download', ['version_id' => $version_id]),
-			'U_DOWNLOADCENTER_CONFIRM_ITEM'  => $this->helper->route('mundophpbb_downloadcenter_item', ['item_id' => (int) $row['item_id']]),
+			'S_DOWNLOADCENTER_CONFIRM_EXPIRED' => ($posted && !$valid_post) || ($token !== '' && $token_state === self::TOKEN_INVALID),
+			'U_DOWNLOADCENTER_CONFIRM_ACTION' => $action,
+			'U_DOWNLOADCENTER_CONFIRM_ITEM'  => $item_public ? $this->helper->route('mundophpbb_downloadcenter_item', ['item_id' => (int) $row['item_id']]) : '',
 			'U_DOWNLOADCENTER_INDEX'         => $this->helper->route('mundophpbb_downloadcenter_index'),
 		]);
 
-		$response = $this->helper->render('downloadcenter_confirm.html', $this->user->lang('DOWNLOADCENTER_CONFIRM_TITLE'));
+		$response = $this->helper->render('@mundophpbb_downloadcenter/downloadcenter_confirm.html', $this->user->lang('DOWNLOADCENTER_CONFIRM_TITLE'));
 		$this->apply_no_store_headers($response);
 		$response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
 		return $response;
+	}
+
+	/**
+	 * The CAPTCHA chosen in ACP > General > Spambot countermeasures.
+	 */
+	protected function guest_captcha()
+	{
+		// Not a constructor argument: files may be replaced while phpBB still has the old services cached.
+		global $phpbb_container;
+		$factory = $phpbb_container->get('captcha.factory');
+		$captcha = null;
+		try
+		{
+			$captcha = $factory->get_instance($this->config['captcha_plugin']);
+		}
+		catch (\Exception $e)
+		{
+			// The plugin was removed from the board; the simple one below always exists.
+		}
+
+		if ($captcha === null || !$captcha->is_available())
+		{
+			$captcha = $factory->get_instance('core.captcha.plugins.nogd');
+		}
+		$captcha->init(CONFIRM_POST);
+
+		return $captcha;
 	}
 
 	/**
@@ -301,34 +481,125 @@ class download_controller
 	}
 
 	/**
-	 * Signed, short-lived token for one version and one IP address.
+	 * Whether the attachment links in topics ask for the confirmation too.
 	 *
-	 * @param int $version_id
-	 * @param int $expires Unix time; 0 for a new token
-	 * @return string
+	 * @return bool
 	 */
-	protected function guest_token($version_id, $expires = 0)
+	protected function attachment_confirmation_enabled()
 	{
-		$expires = $expires > 0 ? (int) $expires : time() + self::GUEST_TOKEN_TTL;
-		$hash = hash_hmac('sha256', (int) $version_id . '|' . $expires . '|' . (string) $this->user->ip, $this->guest_secret());
-
-		return $expires . '-' . substr($hash, 0, 40);
+		return !isset($this->config['mundophpbb_downloadcenter_guest_confirm_attach']) || !empty($this->config['mundophpbb_downloadcenter_guest_confirm_attach']);
 	}
 
-	protected function is_valid_guest_token($version_id, $token)
+	/**
+	 * Downloads by all guests together that turn the check on; 0 turns it off.
+	 *
+	 * @return int
+	 */
+	protected function guest_burst_limit()
 	{
-		if (!preg_match('/^(\d{1,12})-[0-9a-f]{40}$/', (string) $token, $matches))
+		return isset($this->config['mundophpbb_downloadcenter_guest_burst_limit']) ? max(0, (int) $this->config['mundophpbb_downloadcenter_guest_burst_limit']) : 10;
+	}
+
+	/**
+	 * Start of the period in which guest downloads are added up.
+	 *
+	 * @return int Unix time
+	 */
+	protected function guest_burst_since()
+	{
+		$window = isset($this->config['mundophpbb_downloadcenter_guest_burst_window']) ? max(60, (int) $this->config['mundophpbb_downloadcenter_guest_burst_window']) : 600;
+
+		return time() - $window;
+	}
+
+	/**
+	 * Recent downloads by all guests together, whatever their IP address.
+	 *
+	 * @return int[] 'downloads' and 'versions' (different files among them)
+	 */
+	protected function guest_activity()
+	{
+		if ($this->guest_burst_limit() <= 0)
 		{
-			return false;
+			return ['downloads' => 0, 'versions' => 0];
+		}
+
+		$sql = 'SELECT COUNT(download_id) AS downloads, COUNT(DISTINCT version_id) AS versions
+			FROM ' . $this->table('downloadcenter_downloads') . '
+			WHERE download_time >= ' . (int) $this->guest_burst_since() . '
+				AND user_id = ' . ANONYMOUS . '
+				AND download_source <> ' . (int) bot_detector::SOURCE_BOT;
+		$result = $this->db->sql_query($sql);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		return ['downloads' => (int) $row['downloads'], 'versions' => (int) $row['versions']];
+	}
+
+	/**
+	 * Guests downloading many different files in a short time look like one bot
+	 * going through the catalog, so their recent downloads become suspect. Many
+	 * downloads of the same file do not count: that is what a new release looks like.
+	 */
+	protected function mark_guest_sweep()
+	{
+		$limit = $this->guest_burst_limit();
+		if ($limit <= 0 || $this->guest_activity()['versions'] < $limit)
+		{
+			return;
+		}
+
+		$since = (int) $this->guest_burst_since();
+		$this->db->sql_query('UPDATE ' . $this->table('downloadcenter_downloads') . '
+			SET download_source = ' . (int) bot_detector::SOURCE_SUSPECT . '
+			WHERE download_time >= ' . (int) $since . '
+				AND user_id = ' . ANONYMOUS . '
+				AND download_source = ' . (int) bot_detector::SOURCE_HUMAN);
+		$this->db->sql_query('UPDATE ' . $this->table('downloadcenter_logs') . '
+			SET log_source = ' . (int) bot_detector::SOURCE_SUSPECT . "
+			WHERE log_action = 'download'
+				AND log_time >= " . (int) $since . '
+				AND user_id = ' . ANONYMOUS . '
+				AND log_source = ' . (int) bot_detector::SOURCE_HUMAN);
+	}
+
+	/**
+	 * Signed, short-lived token for one file and one session.
+	 *
+	 * @param string $file_key
+	 * @param bool   $checked Whether the visitor solved the CAPTCHA
+	 * @param int    $expires Unix time; 0 for a new token
+	 * @return string
+	 */
+	protected function guest_token($file_key, $checked, $expires = 0)
+	{
+		$expires = $expires > 0 ? (int) $expires : time() + self::GUEST_TOKEN_TTL;
+		$checked = $checked ? '1' : '0';
+		$hash = hash_hmac('sha256', $file_key . '|' . $expires . '|' . $checked . '|' . (string) $this->user->session_id, $this->guest_secret());
+
+		return $expires . '-' . $checked . '-' . substr($hash, 0, 40);
+	}
+
+	/**
+	 * @param string $file_key
+	 * @param string $token
+	 * @return int One of the TOKEN_* constants
+	 */
+	protected function check_guest_token($file_key, $token)
+	{
+		if ((string) $this->user->session_id === '' || !preg_match('/^(\d{1,12})-([01])-[0-9a-f]{40}$/D', (string) $token, $matches))
+		{
+			return self::TOKEN_INVALID;
 		}
 
 		$expires = (int) $matches[1];
-		if ($expires < time() || $expires > time() + self::GUEST_TOKEN_TTL)
+		$checked = $matches[2] === '1';
+		if ($expires < time() || $expires > time() + self::GUEST_TOKEN_TTL || !hash_equals($this->guest_token($file_key, $checked, $expires), (string) $token))
 		{
-			return false;
+			return self::TOKEN_INVALID;
 		}
 
-		return hash_equals($this->guest_token($version_id, $expires), (string) $token);
+		return $checked ? self::TOKEN_CHECKED : self::TOKEN_CLICKED;
 	}
 
 	/**
@@ -635,10 +906,13 @@ class download_controller
 		$user_id = (int) $this->user->data['user_id'];
 		$user_ip = (string) $this->user->ip;
 
+		// All guests share one user id, so a guest is told apart by the IP address only.
+		$account_id = ($user_id === ANONYMOUS) ? 0 : $user_id;
+
 		$sql = 'SELECT COUNT(*) AS total
 			FROM ' . $this->table('downloadcenter_downloads') . '
 			WHERE download_time >= ' . (int) $since . '
-				AND (user_id = ' . (int) $user_id . " OR user_ip = '" . $this->db->sql_escape($user_ip) . "')";
+				AND (user_id = ' . (int) $account_id . " OR user_ip = '" . $this->db->sql_escape($user_ip) . "')";
 		$result = $this->db->sql_query($sql);
 		$total = (int) $this->db->sql_fetchfield('total');
 		$this->db->sql_freeresult($result);
@@ -673,6 +947,21 @@ class download_controller
 
 		// Bots still count in the totals; the source only lets the ACP tell them apart.
 		$source = bot_detector::classify($this->user);
+		$suspicions = [];
+		if ($source === bot_detector::SOURCE_HUMAN && $user_id === ANONYMOUS)
+		{
+			$suspicions = bot_detector::suspicions(bot_detector::user_agent($this->user), $now);
+			if ($suspicions)
+			{
+				$source = bot_detector::SOURCE_SUSPECT;
+
+				// Privacy tools hide the referring page too, so alone this means nothing.
+				if ((string) $this->request->header('Referer') === '')
+				{
+					$suspicions[] = 'NO_REFERER';
+				}
+			}
+		}
 
 		$sql_ary = [
 			'item_id'         => $item_id,
@@ -684,10 +973,35 @@ class download_controller
 			'user_agent'      => bot_detector::user_agent($this->user),
 		];
 
+		// Site the visitor arrived from (the column exists from 1.3.21 on).
+		$origin = null;
+		if (\mundophpbb\downloadcenter\service\origin::supported($this->config))
+		{
+			$origin = \mundophpbb\downloadcenter\service\origin::current($this->request, $this->user, $this->config);
+			$sql_ary['download_origin'] = $origin;
+		}
+
 		$this->db->sql_query('INSERT INTO ' . $this->table('downloadcenter_downloads') . ' ' . $this->db->sql_build_array('INSERT', $sql_ary));
-		$this->db->sql_query('UPDATE ' . $this->table('downloadcenter_versions') . ' SET version_downloads = version_downloads + 1 WHERE version_id = ' . (int) $version_id);
-		$this->db->sql_query('UPDATE ' . $this->table('downloadcenter_items') . ' SET item_downloads = item_downloads + 1 WHERE item_id = ' . (int) $item_id);
+		// Bot downloads are also counted apart: public pages show the total minus this figure.
+		$bot = ($source === bot_detector::SOURCE_BOT) ? 1 : 0;
+		$this->db->sql_query('UPDATE ' . $this->table('downloadcenter_versions') . ' SET version_downloads = version_downloads + 1, version_bot_downloads = version_bot_downloads + ' . $bot . ' WHERE version_id = ' . (int) $version_id);
+		$this->db->sql_query('UPDATE ' . $this->table('downloadcenter_items') . ' SET item_downloads = item_downloads + 1, item_bot_downloads = item_bot_downloads + ' . $bot . ' WHERE item_id = ' . (int) $item_id);
 		$message = $this->user->lang($message_key, $row['item_name'], $row['version_number'], ...$log_context);
-		audit_log::add($this->db, $this->table('downloadcenter_logs'), $this->user, 'download', $message, $item_id, $version_id, $source);
+		if ($suspicions)
+		{
+			$reasons = [];
+			foreach ($suspicions as $suspicion)
+			{
+				$reasons[] = $this->user->lang('DOWNLOADCENTER_SUSPECT_' . $suspicion);
+			}
+			$message .= ' ' . $this->user->lang('DOWNLOADCENTER_LOG_SUSPECT', implode(', ', $reasons));
+		}
+		audit_log::add($this->db, $this->table('downloadcenter_logs'), $this->user, 'download', $message, $item_id, $version_id, $source, $origin);
+
+		// Somebody who solved the CAPTCHA is not part of a sweep.
+		if ($user_id === ANONYMOUS && !$this->guest_checked && $source !== bot_detector::SOURCE_BOT)
+		{
+			$this->mark_guest_sweep();
+		}
 	}
 }

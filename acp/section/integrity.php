@@ -460,30 +460,36 @@ trait integrity
 		while ($row = $db->sql_fetchrow($result))
 		{
 			$version_id = (int) $row['version_id'];
-			$sql_count = 'SELECT COUNT(download_id) AS total_downloads
+			$sql_count = 'SELECT COUNT(download_id) AS total_downloads,
+					SUM(CASE WHEN download_source = 1 THEN 1 ELSE 0 END) AS bot_downloads
 				FROM ' . $downloads_table . '
 				WHERE version_id = ' . (int) $version_id;
 			$count_result = $db->sql_query($sql_count);
-			$version_total = (int) $db->sql_fetchfield('total_downloads');
+			$count_row = $db->sql_fetchrow($count_result);
 			$db->sql_freeresult($count_result);
+			$version_total = $count_row ? (int) $count_row['total_downloads'] : 0;
+			$version_bots = $count_row ? (int) $count_row['bot_downloads'] : 0;
 
 			$sql_update = 'UPDATE ' . $versions_table . '
-				SET version_downloads = ' . (int) $version_total . '
+				SET version_downloads = ' . (int) $version_total . ', version_bot_downloads = ' . (int) $version_bots . '
 				WHERE version_id = ' . (int) $version_id;
 			$db->sql_query($sql_update);
 			$updated_total++;
 		}
 		$db->sql_freeresult($result);
 
-		$sql_count = 'SELECT COUNT(download_id) AS total_downloads
+		$sql_count = 'SELECT COUNT(download_id) AS total_downloads,
+				SUM(CASE WHEN download_source = 1 THEN 1 ELSE 0 END) AS bot_downloads
 			FROM ' . $downloads_table . '
 			WHERE item_id = ' . (int) $item_id;
 		$count_result = $db->sql_query($sql_count);
-		$item_total = (int) $db->sql_fetchfield('total_downloads');
+		$count_row = $db->sql_fetchrow($count_result);
 		$db->sql_freeresult($count_result);
+		$item_total = $count_row ? (int) $count_row['total_downloads'] : 0;
+		$item_bots = $count_row ? (int) $count_row['bot_downloads'] : 0;
 
 		$sql_update = 'UPDATE ' . $items_table . '
-			SET item_downloads = ' . (int) $item_total . '
+			SET item_downloads = ' . (int) $item_total . ', item_bot_downloads = ' . (int) $item_bots . '
 			WHERE item_id = ' . (int) $item_id;
 		$db->sql_query($sql_update);
 

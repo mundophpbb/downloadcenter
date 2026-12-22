@@ -41,6 +41,7 @@ trait support_topic
 		$support_forum_id = isset($config['mundophpbb_downloadcenter_support_forum_id']) ? (int) $config['mundophpbb_downloadcenter_support_forum_id'] : 0;
 		$topic_id = (int) $item['topic_id'];
 		$latest_version = $this->get_latest_version_for_item($db, $versions_table, $item_id);
+		$item['item_announcement_url'] = $this->resolve_announcement_url($db, $user, $items_table, $item, $latest_version);
 
 		if ($topic_id > 0)
 		{
@@ -378,9 +379,104 @@ trait support_topic
 			$message .= "\n";
 		}
 
-		$message .= $user->lang('ACP_DOWNLOADCENTER_SUPPORT_TOPIC_BODY') . "\n";
-		$message .= '[url=' . $download_url . ']' . $download_url . '[/url]';
+		// With an announcement topic the post points to it; otherwise to the item page.
+		$announcement_url = $this->announcement_url_for_topic($item);
+		if ($announcement_url !== '')
+		{
+			$message .= $user->lang('ACP_DOWNLOADCENTER_SUPPORT_TOPIC_BODY_ANNOUNCEMENT') . "\n";
+			$message .= '[url=' . $announcement_url . ']' . $announcement_url . '[/url]';
+		}
+		else
+		{
+			$message .= $user->lang('ACP_DOWNLOADCENTER_SUPPORT_TOPIC_BODY') . "\n";
+			$message .= '[url=' . $download_url . ']' . $download_url . '[/url]';
+		}
 
 		return $message;
+	}
+
+	/**
+	 * Announcement topic of the item, read from the version check named in the
+	 * composer.json of the current version's ZIP. The link is stored on the item:
+	 * when the version check file cannot be downloaded the stored link is kept.
+	 */
+	protected function resolve_announcement_url($db, $user, $items_table, array $item, array $latest_version)
+	{
+		$stored = isset($item['item_announcement_url']) ? (string) $item['item_announcement_url'] : '';
+
+		// Column added in 1.3.20; nothing to do until the migration has run.
+		if (!array_key_exists('item_announcement_url', $item))
+		{
+			return '';
+		}
+
+		$path = '';
+		if (!empty($latest_version) && (string) $latest_version['download_type'] === 'local' && (string) $latest_version['download_file'] !== '')
+		{
+			$real_name = (string) $latest_version['download_file'];
+			if (strpos($real_name, 'attach:') === 0)
+			{
+				$attachment = $this->get_phpbb_attachment_file($real_name);
+				$path = $attachment ? (string) $attachment['path'] : '';
+				$real_name = $attachment ? (string) $attachment['real_filename'] : '';
+			}
+			else
+			{
+				$path = $this->local_file_path($real_name);
+			}
+
+			if (strtolower(pathinfo($real_name, PATHINFO_EXTENSION)) !== 'zip')
+			{
+				$path = '';
+			}
+		}
+
+		$found = ($path !== '')
+			? \mundophpbb\downloadcenter\service\announcement_lookup::from_zip($path, (string) $latest_version['version_number'])
+			: ['status' => 'none', 'url' => ''];
+
+		if ($found['status'] === 'failed' || $found['url'] === $stored)
+		{
+			return $stored;
+		}
+
+		$sql = 'UPDATE ' . $items_table . "
+			SET item_announcement_url = '" . $db->sql_escape($found['url']) . "'
+			WHERE item_id = " . (int) $item['item_id'];
+		$db->sql_query($sql);
+
+		$this->add_log($db, $user, 'announcement_url_updated', $found['url'] !== ''
+			? $user->lang('ACP_DOWNLOADCENTER_LOG_ANNOUNCEMENT_URL_SET', $found['url'])
+			: $user->lang('ACP_DOWNLOADCENTER_LOG_ANNOUNCEMENT_URL_CLEARED'), (int) $item['item_id']);
+
+		return $found['url'];
+	}
+
+	/**
+	 * The announcement link to print in the topic. Empty when there is none or
+	 * when it is this very topic (a post linking to itself helps nobody).
+	 */
+	protected function announcement_url_for_topic(array $item)
+	{
+		$url = isset($item['item_announcement_url']) ? \mundophpbb\downloadcenter\service\announcement_lookup::clean_url($item['item_announcement_url']) : '';
+		if ($url === '')
+		{
+			return '';
+		}
+
+		$topic_id = isset($item['topic_id']) ? (int) $item['topic_id'] : 0;
+		$parts = parse_url($url);
+		$board = parse_url(generate_board_url());
+		$query = [];
+		parse_str(isset($parts['query']) ? str_replace('&amp;', '&', $parts['query']) : '', $query);
+
+		if ($topic_id > 0 && isset($query['t']) && (int) $query['t'] === $topic_id
+			&& isset($parts['host'], $board['host']) && strcasecmp($parts['host'], $board['host']) === 0
+			&& strpos(isset($parts['path']) ? $parts['path'] : '', 'viewtopic.') !== false)
+		{
+			return '';
+		}
+
+		return $url;
 	}
 }

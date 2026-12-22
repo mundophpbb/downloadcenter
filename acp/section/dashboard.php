@@ -30,8 +30,10 @@ trait dashboard
 		$total_versions = $this->count_table_rows($db, $versions_table);
 		$total_downloads = $this->count_table_rows($db, $downloads_table);
 		$source_totals = $this->download_source_counts($db, $downloads_table);
+		$this->dashboard_origins($db, $template, $config, $downloads_table);
 		$human_downloads = $source_totals[\mundophpbb\downloadcenter\service\bot_detector::SOURCE_HUMAN];
 		$bot_downloads = $source_totals[\mundophpbb\downloadcenter\service\bot_detector::SOURCE_BOT];
+		$suspect_downloads = $source_totals[\mundophpbb\downloadcenter\service\bot_detector::SOURCE_SUSPECT];
 		$unknown_downloads = $source_totals[\mundophpbb\downloadcenter\service\bot_detector::SOURCE_UNKNOWN];
 
 		$dashboard_status_counts = [
@@ -97,13 +99,16 @@ trait dashboard
 			'DASHBOARD_TOTAL_DOWNLOADS' => $total_downloads,
 			'DASHBOARD_HUMAN_DOWNLOADS' => $human_downloads,
 			'DASHBOARD_BOT_DOWNLOADS' => $bot_downloads,
+			'DASHBOARD_SUSPECT_DOWNLOADS' => $suspect_downloads,
 			'DASHBOARD_UNKNOWN_DOWNLOADS' => $unknown_downloads,
 			'DASHBOARD_HUMAN_PERCENT' => $this->source_percent($human_downloads, $total_downloads, $user),
 			'DASHBOARD_BOT_PERCENT' => $this->source_percent($bot_downloads, $total_downloads, $user),
+			'DASHBOARD_SUSPECT_PERCENT' => $this->source_percent($suspect_downloads, $total_downloads, $user),
 			'S_DASHBOARD_HAS_UNKNOWN_DOWNLOADS' => $unknown_downloads > 0,
 			'S_DASHBOARD_GUEST_CONFIRM' => !isset($config['mundophpbb_downloadcenter_guest_confirm']) || (bool) $config['mundophpbb_downloadcenter_guest_confirm'],
 			'DASHBOARD_GUEST_CONFIRM_SHOWN' => $user->lang('ACP_DOWNLOADCENTER_GUEST_CONFIRM_SHOWN', isset($config['mundophpbb_downloadcenter_guest_confirm_shown']) ? (int) $config['mundophpbb_downloadcenter_guest_confirm_shown'] : 0),
 			'U_DASHBOARD_HUMAN_LOGS' => $this->u_action_for_mode('logs') . '&amp;log_action=download&amp;log_source=human',
+			'U_DASHBOARD_SUSPECT_LOGS' => $this->u_action_for_mode('logs') . '&amp;log_action=download&amp;log_source=suspect',
 			'U_DASHBOARD_BOT_LOGS' => $this->u_action_for_mode('logs') . '&amp;log_action=download&amp;log_source=bot',
 			'DASHBOARD_READY_ITEMS' => (int) $dashboard_status_counts['ready'],
 			'DASHBOARD_ITEMS_WITHOUT_VERSION' => (int) $dashboard_status_counts['no_version'],
@@ -131,6 +136,7 @@ trait dashboard
 			$template->assign_block_vars('dashboard_top_items', [
 				'HUMAN_DOWNLOADS' => $split[\mundophpbb\downloadcenter\service\bot_detector::SOURCE_HUMAN],
 				'BOT_DOWNLOADS' => $split[\mundophpbb\downloadcenter\service\bot_detector::SOURCE_BOT],
+				'SUSPECT_DOWNLOADS' => $split[\mundophpbb\downloadcenter\service\bot_detector::SOURCE_SUSPECT],
 				'UNKNOWN_DOWNLOADS' => $split[\mundophpbb\downloadcenter\service\bot_detector::SOURCE_UNKNOWN],
 				'ITEM_ID' => (int) $row['item_id'],
 				'ITEM_NAME' => $row['item_name'],
@@ -156,6 +162,7 @@ trait dashboard
 			$template->assign_block_vars('dashboard_top_versions', [
 				'HUMAN_DOWNLOADS' => $split[\mundophpbb\downloadcenter\service\bot_detector::SOURCE_HUMAN],
 				'BOT_DOWNLOADS' => $split[\mundophpbb\downloadcenter\service\bot_detector::SOURCE_BOT],
+				'SUSPECT_DOWNLOADS' => $split[\mundophpbb\downloadcenter\service\bot_detector::SOURCE_SUSPECT],
 				'UNKNOWN_DOWNLOADS' => $split[\mundophpbb\downloadcenter\service\bot_detector::SOURCE_UNKNOWN],
 				'VERSION_ID' => (int) $row['version_id'],
 				'ITEM_ID' => (int) $row['item_id'],
@@ -223,6 +230,66 @@ trait dashboard
 	 * @param int[]    $ids          Limit to these IDs when grouping
 	 * @return array   [source => total] overall, or [id => [source => total]]
 	 */
+	/**
+	 * Sites the downloads of the last 30 days came from (people only), grouped by host.
+	 */
+	protected function dashboard_origins($db, $template, $config, $downloads_table)
+	{
+		$supported = \mundophpbb\downloadcenter\service\origin::supported($config);
+		$since = time() - 30 * 86400;
+		$hosts = [];
+		$with_origin = 0;
+		$total = 0;
+
+		if ($supported)
+		{
+			$where = 'download_time >= ' . (int) $since . '
+				AND download_source = ' . (int) \mundophpbb\downloadcenter\service\bot_detector::SOURCE_HUMAN;
+
+			$sql = 'SELECT COUNT(download_id) AS total
+				FROM ' . $downloads_table . '
+				WHERE ' . $where;
+			$result = $db->sql_query($sql);
+			$total = (int) $db->sql_fetchfield('total');
+			$db->sql_freeresult($result);
+
+			$sql = 'SELECT download_origin, COUNT(download_id) AS total
+				FROM ' . $downloads_table . '
+				WHERE ' . $where . "
+					AND download_origin <> ''
+				GROUP BY download_origin
+				ORDER BY total DESC";
+			$result = $db->sql_query_limit($sql, 500);
+			while ($row = $db->sql_fetchrow($result))
+			{
+				$host = \mundophpbb\downloadcenter\service\origin::host($row['download_origin']);
+				$hosts[$host] = (isset($hosts[$host]) ? $hosts[$host] : 0) + (int) $row['total'];
+			}
+			$db->sql_freeresult($result);
+			arsort($hosts);
+			$with_origin = array_sum($hosts);
+		}
+
+		$logs_url = $this->u_action_for_mode('logs') . '&amp;log_action=download&amp;log_origin=';
+		foreach (array_slice($hosts, 0, 10, true) as $host => $count)
+		{
+			$template->assign_block_vars('dashboard_origins', [
+				'HOST' => utf8_htmlspecialchars($host),
+				'TOTAL' => $count,
+				'PERCENT' => $total > 0 ? round($count * 100 / $total) : 0,
+				'U_LOGS' => $logs_url . rawurlencode($host),
+			]);
+		}
+
+		$template->assign_vars([
+			'S_DASHBOARD_ORIGINS' => $supported,
+			'S_DASHBOARD_HAS_ORIGINS' => !empty($hosts),
+			'DASHBOARD_ORIGIN_TOTAL' => $total,
+			'DASHBOARD_ORIGIN_KNOWN' => $with_origin,
+			'DASHBOARD_ORIGIN_DIRECT' => max(0, $total - $with_origin),
+		]);
+	}
+
 	protected function download_source_counts($db, $table, $group_column = '', array $ids = [])
 	{
 		if ($group_column !== '' && empty($ids))
@@ -264,24 +331,27 @@ trait dashboard
 		return [
 			\mundophpbb\downloadcenter\service\bot_detector::SOURCE_HUMAN => 0,
 			\mundophpbb\downloadcenter\service\bot_detector::SOURCE_BOT => 0,
+			\mundophpbb\downloadcenter\service\bot_detector::SOURCE_SUSPECT => 0,
 			\mundophpbb\downloadcenter\service\bot_detector::SOURCE_UNKNOWN => 0,
 		];
 	}
 
 	protected function normalise_download_source($source)
 	{
-		return in_array($source, [\mundophpbb\downloadcenter\service\bot_detector::SOURCE_BOT, \mundophpbb\downloadcenter\service\bot_detector::SOURCE_UNKNOWN], true)
+		return in_array($source, [\mundophpbb\downloadcenter\service\bot_detector::SOURCE_SUSPECT, \mundophpbb\downloadcenter\service\bot_detector::SOURCE_BOT, \mundophpbb\downloadcenter\service\bot_detector::SOURCE_UNKNOWN], true)
 			? $source
 			: \mundophpbb\downloadcenter\service\bot_detector::SOURCE_HUMAN;
 	}
 
 	/**
-	 * @return string human|bot|unknown
+	 * @return string human|suspect|bot|unknown
 	 */
 	protected function download_source_key($source)
 	{
 		switch ($this->normalise_download_source($source))
 		{
+			case \mundophpbb\downloadcenter\service\bot_detector::SOURCE_SUSPECT:
+				return 'suspect';
 			case \mundophpbb\downloadcenter\service\bot_detector::SOURCE_BOT:
 				return 'bot';
 			case \mundophpbb\downloadcenter\service\bot_detector::SOURCE_UNKNOWN:

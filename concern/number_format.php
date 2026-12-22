@@ -15,6 +15,33 @@ namespace mundophpbb\downloadcenter\concern;
 trait number_format
 {
 	/**
+	 * Downloads shown on public pages: the total minus the downloads known to come from bots.
+	 * Guest downloads recorded before 1.3.13 ("not classified") stay in the figure.
+	 *
+	 * @param int $total Download counter (item_downloads or version_downloads)
+	 * @param int $bots  Bot downloads counted for the same item or version
+	 * @return int
+	 */
+	protected function people_downloads($total, $bots)
+	{
+		return max(0, (int) $total - (int) $bots);
+	}
+
+	/**
+	 * SQL expression for people_downloads() of an item; never negative, as the columns are unsigned.
+	 *
+	 * @param string $alias Table alias of the items table, e.g. "i"
+	 * @return string
+	 */
+	protected function people_downloads_sql($alias)
+	{
+		$alias = preg_replace('/[^a-z0-9_]/i', '', (string) $alias);
+
+		return 'CASE WHEN ' . $alias . '.item_downloads > ' . $alias . '.item_bot_downloads THEN '
+			. $alias . '.item_downloads - ' . $alias . '.item_bot_downloads ELSE 0 END';
+	}
+
+	/**
 	 * @param int        $number
 	 * @param \phpbb\user $user
 	 * @return string

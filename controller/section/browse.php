@@ -138,7 +138,7 @@ trait browse
 		}
 		else if ($sort === 'downloads')
 		{
-			$order_by = 'i.item_downloads DESC, i.item_updated DESC';
+			$order_by = $this->people_downloads_sql('i') . ' DESC, i.item_updated DESC';
 		}
 
 		$sql = 'SELECT COUNT(*) AS total
@@ -171,6 +171,8 @@ trait browse
 		$items_first = $total_items > 0 ? $start + 1 : 0;
 		$items_last = $total_items > 0 ? min($start + $per_page, $total_items) : 0;
 
+		$login_prompt = $this->guest_login_unlocks_download();
+
 		foreach ($rows as $row)
 		{
 			$item_id = (int) $row['item_id'];
@@ -190,9 +192,10 @@ trait browse
 				'PHP_VERSION'      => $version ? $version['php_version'] : '',
 				'FILE_SIZE'        => $version ? $version['file_size'] : '',
 				'ITEM_UPDATED'     => !empty($row['item_updated']) ? $this->user->format_date((int) $row['item_updated']) : '',
-				'DOWNLOADS'        => $this->format_compact_number($row['item_downloads'], $this->user),
+				'DOWNLOADS'        => $this->format_compact_number($this->people_downloads($row['item_downloads'], $row['item_bot_downloads']), $this->user),
 				'U_ITEM'           => $this->helper->route('mundophpbb_downloadcenter_item', ['item_id' => $item_id]),
 				'U_DOWNLOAD'       => ($version && $file_available) ? $this->download_url_for_version($version) : '',
+				'U_LOGIN_DOWNLOAD' => $login_prompt ? $this->login_url_for_item($item_id) : '',
 				'S_HAS_VERSION'    => (bool) $version,
 				'S_CAN_DOWNLOAD'   => $can_download,
 				'S_FILE_AVAILABLE' => $file_available,
@@ -276,6 +279,7 @@ trait browse
 		]);
 
 		$this->assign_guest_confirm_vars();
+		$this->assign_login_prompt_vars();
 
 		return $this->helper->render('downloadcenter_index.html', $this->user->lang('DOWNLOADCENTER_TITLE'));
 	}
@@ -340,7 +344,7 @@ trait browse
 				'PHP_VERSION'       => $version['php_version'],
 				'CHANGELOG'         => $this->render_rich_text($version['version_changelog']),
 				'FILE_SIZE'         => $version['file_size'],
-				'DOWNLOADS'         => $this->format_compact_number($version['version_downloads'], $this->user),
+				'DOWNLOADS'         => $this->format_compact_number($this->people_downloads($version['version_downloads'], $version['version_bot_downloads']), $this->user),
 				'CREATED'           => !empty($version['version_created']) ? $this->user->format_date((int) $version['version_created']) : '',
 				'U_DOWNLOAD'        => $file_available ? $this->download_url_for_version($version) : '',
 				'S_CAN_DOWNLOAD'    => $can_download && $file_available,
@@ -397,7 +401,7 @@ trait browse
 			'ITEM_ICON'       => $this->resolve_item_icon_url($item['item_icon']),
 			'CATEGORY_NAME'   => $item['category_name'],
 			'AUTHOR_NAME'     => !empty($item['username']) ? $item['username'] : $this->user->lang('DOWNLOADCENTER_UNKNOWN_AUTHOR'),
-			'DOWNLOADS'       => $this->format_compact_number($item['item_downloads'], $this->user),
+			'DOWNLOADS'       => $this->format_compact_number($this->people_downloads($item['item_downloads'], $item['item_bot_downloads']), $this->user),
 			'VERSION_COUNT'   => $version_count,
 			'S_HAS_CURRENT_VERSION' => $current_version !== null,
 			'S_HAS_SCREENSHOTS' => $screenshot_count > 0,
@@ -425,6 +429,7 @@ trait browse
 		]);
 
 		$this->assign_guest_confirm_vars();
+		$this->assign_login_prompt_vars((int) $item_id);
 
 		return $this->helper->render('downloadcenter_item.html', $item['item_name']);
 	}
@@ -534,7 +539,7 @@ trait browse
 	protected function get_public_overall_stats()
 	{
 		$stats = ['items' => 0, 'categories' => 0, 'downloads' => 0, 'updated' => 0];
-		$sql = 'SELECT COUNT(i.item_id) AS items, COALESCE(SUM(i.item_downloads), 0) AS downloads, MAX(i.item_updated) AS updated
+		$sql = 'SELECT COUNT(i.item_id) AS items, COALESCE(SUM(' . $this->people_downloads_sql('i') . '), 0) AS downloads, MAX(i.item_updated) AS updated
 			FROM ' . $this->table('downloadcenter_items') . ' i
 			INNER JOIN ' . $this->table('downloadcenter_categories') . ' c ON c.category_id = i.category_id
 			WHERE i.item_enabled = 1
@@ -561,7 +566,7 @@ trait browse
 	protected function get_public_category_stats()
 	{
 		$stats = [];
-		$sql = 'SELECT i.category_id, COUNT(i.item_id) AS item_count, SUM(i.item_downloads) AS download_count, MAX(i.item_updated) AS latest_update
+		$sql = 'SELECT i.category_id, COUNT(i.item_id) AS item_count, SUM(' . $this->people_downloads_sql('i') . ') AS download_count, MAX(i.item_updated) AS latest_update
 			FROM ' . $this->table('downloadcenter_items') . ' i
 			INNER JOIN ' . $this->table('downloadcenter_categories') . ' c ON c.category_id = i.category_id
 			WHERE i.item_enabled = 1
@@ -791,6 +796,37 @@ trait browse
 		}
 
 		$this->template->assign_var('S_DOWNLOADCENTER_GUEST_CONFIRM', $required);
+	}
+
+	/**
+	 * Guests who only need to log in get working download buttons that open a
+	 * login/register prompt (downloadcenter_login_prompt.html). Without JavaScript
+	 * the same buttons lead straight to the login page.
+	 */
+	protected function assign_login_prompt_vars($item_id = 0)
+	{
+		$prompt = $this->guest_login_unlocks_download();
+		$min_posts = (int) $this->config['mundophpbb_downloadcenter_min_posts'];
+		$can_register = isset($this->config['require_activation']) && (int) $this->config['require_activation'] !== USER_ACTIVATION_DISABLE;
+
+		$this->template->assign_vars([
+			'S_DOWNLOADCENTER_LOGIN_PROMPT' => $prompt,
+			'U_DOWNLOADCENTER_LOGIN' => $prompt ? $this->login_url_for_item($item_id) : '',
+			'U_DOWNLOADCENTER_REGISTER' => ($prompt && $can_register) ? append_sid($this->root_path . 'ucp.' . $this->php_ext, 'mode=register') : '',
+			'DOWNLOADCENTER_LOGIN_PROMPT_MIN_POSTS' => ($prompt && $min_posts > 0) ? $this->user->lang('DOWNLOADCENTER_LOGIN_PROMPT_MIN_POSTS', $min_posts) : '',
+		]);
+	}
+
+	/**
+	 * Login page address that returns to the item (or to the index) afterwards.
+	 */
+	protected function login_url_for_item($item_id = 0)
+	{
+		$redirect = ((int) $item_id > 0)
+			? $this->helper->route('mundophpbb_downloadcenter_item', ['item_id' => (int) $item_id], false)
+			: $this->helper->route('mundophpbb_downloadcenter_index', [], false);
+
+		return append_sid($this->root_path . 'ucp.' . $this->php_ext, 'mode=login&amp;redirect=' . urlencode($redirect));
 	}
 
 	protected function download_url_for_version(array $version)

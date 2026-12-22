@@ -78,6 +78,9 @@ trait settings
 			$config->set('mundophpbb_downloadcenter_rate_limit_count', max(0, $request->variable('downloadcenter_rate_limit_count', 0)));
 			$config->set('mundophpbb_downloadcenter_rate_limit_window', max(10, $request->variable('downloadcenter_rate_limit_window', 60)));
 			$config->set('mundophpbb_downloadcenter_guest_confirm', $request->variable('downloadcenter_guest_confirm', 1) ? 1 : 0);
+			$config->set('mundophpbb_downloadcenter_guest_confirm_attach', $request->variable('downloadcenter_guest_confirm_attach', 1) ? 1 : 0);
+			$config->set('mundophpbb_downloadcenter_guest_burst_limit', max(0, $request->variable('downloadcenter_guest_burst_limit', 10)));
+			$config->set('mundophpbb_downloadcenter_guest_burst_window', max(60, $request->variable('downloadcenter_guest_burst_window', 600)));
 
 			global $db;
 			$this->add_log($db, $user, 'settings_saved', $user->lang('ACP_DOWNLOADCENTER_LOG_SETTINGS_SAVED'));
@@ -132,6 +135,9 @@ trait settings
 			'DOWNLOADCENTER_RATE_LIMIT_COUNT' => isset($config['mundophpbb_downloadcenter_rate_limit_count']) ? (int) $config['mundophpbb_downloadcenter_rate_limit_count'] : 0,
 			'DOWNLOADCENTER_RATE_LIMIT_WINDOW' => isset($config['mundophpbb_downloadcenter_rate_limit_window']) ? (int) $config['mundophpbb_downloadcenter_rate_limit_window'] : 60,
 			'DOWNLOADCENTER_GUEST_CONFIRM' => !isset($config['mundophpbb_downloadcenter_guest_confirm']) || (bool) $config['mundophpbb_downloadcenter_guest_confirm'],
+			'DOWNLOADCENTER_GUEST_CONFIRM_ATTACH' => !isset($config['mundophpbb_downloadcenter_guest_confirm_attach']) || (bool) $config['mundophpbb_downloadcenter_guest_confirm_attach'],
+			'DOWNLOADCENTER_GUEST_BURST_LIMIT' => isset($config['mundophpbb_downloadcenter_guest_burst_limit']) ? (int) $config['mundophpbb_downloadcenter_guest_burst_limit'] : 10,
+			'DOWNLOADCENTER_GUEST_BURST_WINDOW' => isset($config['mundophpbb_downloadcenter_guest_burst_window']) ? (int) $config['mundophpbb_downloadcenter_guest_burst_window'] : 600,
 		]);
 	}
 

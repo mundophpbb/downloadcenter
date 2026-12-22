@@ -32,6 +32,11 @@ trait access
 	{
 		$min_posts = (int) $this->config['mundophpbb_downloadcenter_min_posts'];
 
+		if ($this->guest_login_unlocks_download())
+		{
+			return $this->user->lang('DOWNLOADCENTER_LOGIN_REQUIRED_DOWNLOAD');
+		}
+
 		if ($this->use_acl_permissions())
 		{
 			if (!$this->can_download())

@@ -19,9 +19,11 @@ class listener implements EventSubscriberInterface
 	protected $user;
 	protected $auth;
 	protected $download_controller;
+	protected $request;
 
-	public function __construct(config $config, helper $helper, template $template, user $user, auth $auth, \mundophpbb\downloadcenter\controller\download_controller $download_controller)
+	public function __construct(config $config, helper $helper, template $template, user $user, auth $auth, \mundophpbb\downloadcenter\controller\download_controller $download_controller, \phpbb\request\request_interface $request)
 	{
+		$this->request = $request;
 		$this->config = $config;
 		$this->helper = $helper;
 		$this->template = $template;
@@ -66,6 +68,12 @@ class listener implements EventSubscriberInterface
 	{
 		$this->user->add_lang_ext('mundophpbb/downloadcenter', 'common');
 
+		// Remember the site the visitor arrived from, to record it with a later download.
+		if (!empty($this->config['mundophpbb_downloadcenter_enabled']) && !defined('ADMIN_START'))
+		{
+			\mundophpbb\downloadcenter\service\origin::capture($this->request, $this->user, $this->config);
+		}
+
 		$this->template->assign_vars([
 			'S_DOWNLOADCENTER_ENABLED' => !empty($this->config['mundophpbb_downloadcenter_enabled']) && $this->can_view(),
 			'U_DOWNLOADCENTER' => $this->helper->route('mundophpbb_downloadcenter_index'),
@@ -75,7 +83,7 @@ class listener implements EventSubscriberInterface
 
 
 	/**
-	 * Tracks phpBB attachment downloads linked to Download Center versions.
+	 * Asks guests to confirm and tracks phpBB attachment downloads linked to Download Center versions.
 	 * Thumbnail and inline image requests are excluded from file download statistics.
 	 *
 	 * @param \phpbb\event\data $event
@@ -98,6 +106,15 @@ class listener implements EventSubscriberInterface
 		if (isset($attachment['mimetype']) && strpos((string) $attachment['mimetype'], 'image/') === 0)
 		{
 			return;
+		}
+
+		// Guests confirm the download here too; otherwise this link would skip the confirmation.
+		$confirmation = $this->download_controller->guest_attachment_confirmation($attach_id);
+		if ($confirmation !== null)
+		{
+			$confirmation->send();
+			garbage_collection();
+			exit_handler();
 		}
 
 		$this->download_controller->track_phpbb_attachment_download($attach_id);

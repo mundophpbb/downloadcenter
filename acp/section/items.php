@@ -1443,12 +1443,13 @@ trait items
 		$downloads_table = $this->table_prefix . 'downloadcenter_downloads';
 		$items_table = $this->table_prefix . 'downloadcenter_items';
 
-		$sql = 'SELECT COUNT(download_id) AS total_downloads FROM ' . $downloads_table . ' WHERE item_id = ' . (int) $item_id;
+		$sql = 'SELECT COUNT(download_id) AS total_downloads, SUM(CASE WHEN download_source = 1 THEN 1 ELSE 0 END) AS bot_downloads
+			FROM ' . $downloads_table . ' WHERE item_id = ' . (int) $item_id;
 		$result = $db->sql_query($sql);
 		$row = $db->sql_fetchrow($result);
 		$db->sql_freeresult($result);
 
-		$sql = 'UPDATE ' . $items_table . ' SET item_downloads = ' . (int) ($row ? $row['total_downloads'] : 0) . ' WHERE item_id = ' . (int) $item_id;
+		$sql = 'UPDATE ' . $items_table . ' SET item_downloads = ' . (int) ($row ? $row['total_downloads'] : 0) . ', item_bot_downloads = ' . (int) ($row ? $row['bot_downloads'] : 0) . ' WHERE item_id = ' . (int) $item_id;
 		$db->sql_query($sql);
 	}
 }
